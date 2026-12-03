@@ -2708,7 +2708,8 @@ t,dancer,foot,x,y
 const FPS=30, PI=Math.PI;
 const $=s=>document.querySelector(s);
 const cv=$('#cv'), ctx=cv.getContext('2d');
-const st={beatSet:false,fig:'custom',view:'trails',bpm:62,off:0,rot:35,t:0,playing:false,last:0,dirty:true};
+const st={beatSet:false,fig:'custom',view:'trails',bpm:62,off:0,rot:35,t:0,playing:false,last:0,dirty:true,userRot:-1e9};
+const SPIN=12; /* auto-rotation of the elevation, degrees per second; pauses while the user turns it */
 let D=null, custom=null;
 let audio=null, actx=null, an=null, abuf=null, runMax=0.04;
 
@@ -2931,6 +2932,7 @@ function tick(now){
         const i=Math.min(D.n-1,Math.round(st.t*FPS)),v=clamp(q/runMax,0,1);for(let j=Math.max(0,i-1);j<=i;j++)D.amp[j]=v}}
     else{st.t+=dt;if(st.t>D.dur+.9)st.t=0}
     $('#scrub').value=Math.min(st.t,D.dur);st.dirty=true}
+  if(!drag&&now-st.userRot>2500){st.rot=(st.rot+SPIN*dt)%360;$('#rot').value=st.rot;st.dirty=true}
   if(st.dirty){$('#tlab').textContent=Math.min(st.t,D.dur).toFixed(1)+' s';render();st.dirty=false}
   requestAnimationFrame(tick);
 }
@@ -2941,11 +2943,11 @@ $('#play').addEventListener('click',()=>setPlay(!st.playing));
 $('#scrub').addEventListener('input',e=>{st.t=+e.target.value;if(audio)audio.currentTime=st.t;st.dirty=true});
 $('#bpm').addEventListener('change',e=>{st.beatSet=true;st.bpm=clamp(+e.target.value||62,30,160);e.target.value=st.bpm;load()});
 $('#off').addEventListener('input',e=>{st.beatSet=true;st.off=+e.target.value;const t=st.t;analyse(D);st.t=t;readout();st.dirty=true});
-$('#rot').addEventListener('input',e=>{st.rot=+e.target.value;st.dirty=true});
+$('#rot').addEventListener('input',e=>{st.rot=+e.target.value;st.userRot=performance.now();st.dirty=true});
 let drag=null;
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,r:st.rot};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;st.rot=((drag.r+(e.clientX-drag.x)*.6)%360+360)%360;$('#rot').value=st.rot;st.dirty=true});
-cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+const endDrag=()=>{if(drag)st.userRot=performance.now();drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 $('#aud').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(audio){audio.pause();URL.revokeObjectURL(audio.src)}
   audio=new Audio(URL.createObjectURL(f));audio.loop=true;setPlay(false);st.beatSet=true;load();msg('Soundtrack loaded: '+f.name+'. Line weight now follows its loudness as it plays.')});
 function parseCSV(txt,title,concept){
@@ -2975,7 +2977,7 @@ const mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener('
 const mo=new MutationObserver(syncColors);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{custom=parseCSV($('#dancecsv').textContent,'Jackie & Neville','close embrace');custom.note='recorded, handheld camera, depth estimated'}catch(e){st.fig='giro'}
 syncColors();load();size();
-if(document.documentElement.classList.contains('preview')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlay(true);
+setPlay(true); /* plays on open, here and in the portfolio preview */
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{st.dirty=true});
 requestAnimationFrame(tick);
 }
