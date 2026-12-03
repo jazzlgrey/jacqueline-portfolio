@@ -5,6 +5,7 @@ export const links = {
   writings: 'https://substack.com/@perlgray',
   library: '/booklog.html',
   atlas: '/projects/atlas.html',
+  tango: '/projects/tango/',
   email: 'mailto:itsjacquelinehere@gmail.com',
   phone: 'tel:+15106102682',
   instagram: 'https://www.instagram.com/perlgray/',

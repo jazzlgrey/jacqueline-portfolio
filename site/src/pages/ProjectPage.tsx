@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Canvas } from '../components/Canvas';
 import { Layer } from '../components/Layer';
 import { Text } from '../components/Text';
@@ -101,14 +102,39 @@ function Video({ name, box, mobile, label }: { name: string; box: Box; mobile?: 
   );
 }
 
-/** Figma frame "Project Page", 1971 × 8200, winter rose. */
+/**
+ * Live thumbnail of a standalone project page, shown as one link. The page is
+ * laid out at a fixed width (`frame` CSS px) and scaled down to the box, so the
+ * preview looks the same at every screen size; it ignores the pointer so a
+ * click anywhere opens the project.
+ */
+function ProjectPreview({ href, src, title, box, mobile, frame = 1100 }: { href: string; src: string; title: string; box: Box; mobile?: Box; frame?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => el.style.setProperty('--s', String(e.contentRect.width / frame)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [frame]);
+  const style: VarStyle = { '--frame': `${frame}px` };
+  return (
+    <Layer as="a" href={href} box={box} mobile={mobile} className="pp-preview reveal" style={style} aria-label={`Open ${title}`}>
+      <div ref={ref} className="pp-preview__fit">
+        <iframe src={src} title={`${title} (preview)`} tabIndex={-1} aria-hidden loading="lazy" scrolling="no" />
+      </div>
+    </Layer>
+  );
+}
+
+/** Figma frame "Project Page", 1971 × 9800, winter rose. */
 export default function ProjectPage() {
   useReveal();
   return (
     <div className="page page--project">
       <HomeMark />
 
-      <Canvas as="section" size={[1971, 8200]} mobileSize={[900, 7660]} className="pp" aria-label="what i’ve been creating">
+      <Canvas as="section" size={[1971, 9800]} mobileSize={[900, 8860]} className="pp" aria-label="what i’ve been creating">
         <nav aria-label="Primary" className="pp-nav">
           <Text as="a" href={links.writings} box={[1715, 20, 100]} mobile={[560, 30, 140]} variant="note" color="frost" nowrap>
             writings
@@ -214,68 +240,83 @@ export default function ProjectPage() {
           />
         </section>
 
-        {/* 02 | rebrand for berkeley tango club */}
+        {/* 02 | tango: motion visualization + club rebrand */}
         <section aria-labelledby="pp-02">
-          <Lotus box={[46, 3525]} mobile={[40, 4640]} />
-          <Text as="h2" id="pp-02" box={[220, 3579, 786]} mobile={[185, 4660, 700]} variant="section" color="moonshine" nowrap className="reveal">
-            02 | rebrand for berkeley tango club
+          <Pic asset={img.atcbLogo} alt="" box={[46, 3510, 160, 160]} mobile={[40, 4640, 124, 124]} className="pp-round" />
+          <Text as="h2" id="pp-02" box={[220, 3579, 1100]} mobile={[185, 4660, 700]} variant="section" color="moonshine" nowrap className="pp-tango-title reveal">
+            02 | if you make a mistake, just <span className="pp-script">tango on</span>
           </Text>
           <Line src={line2} box={[220, 3649, 750]} mobile={[185, 4720, 667]} />
-          <Text box={[215, 3664, 600]} mobile={[185, 4735, 600]} variant="caption" color="white" nowrap className="reveal">
-            visual design | 2026
+
+          <Text box={[77, 3769, 352]} mobile={[185, 4800, 600]} anchor="right" variant="caption" color="white" nowrap className="pp-meta reveal">
+            motion visualization | 2026
           </Text>
-          <Layer box={[512, 3730, 1895, 670]} mobile={[0, 4830, 900, 620]} className="pp-panel" aria-hidden />
+          <Text box={[77, 3820, 352]} mobile={[185, 4850, 667]} anchor="right" variant="body" color="white" className="pp-desc reveal">
+            graphs tracking the movement of tango dancers. built with pose landmarker &amp; claude code.
+          </Text>
+          <ProjectPreview
+            href={links.tango}
+            src={`${links.tango}?preview`}
+            title="if tango was an architecture, you and i"
+            box={[453, 3769, 1481, 1290]}
+            mobile={[48, 4990, 804, 700]}
+          />
+
+          <Layer box={[0, 5324, 1319, 670]} mobile={[0, 5830, 900, 620]} className="pp-panel" aria-hidden />
+          <Text box={[1343, 5335, 600]} mobile={[48, 5765, 600]} variant="caption" color="white" nowrap className="reveal">
+            visual design | 2025
+          </Text>
           <Pic
             asset={img.atcbLogoOld}
             alt="Old logo: Argentine Tango Club of Berkeley, a yellow dancing couple on a navy circle."
-            box={[924, 3775, 536, 536]}
-            mobile={[70, 4880, 370, 370]}
+            box={[80, 5369, 536, 536]}
+            mobile={[70, 5880, 370, 370]}
           />
           <Pic
             asset={img.atcbLogo}
             alt="New logo: Argentine Tango, Club of Berkeley, a pink dancing couple on a deep plum circle."
-            box={[1436, 3802, 497, 497]}
-            mobile={[470, 4898, 343, 343]}
+            box={[592, 5396, 497, 497]}
+            mobile={[470, 5898, 343, 343]}
             className="pp-round"
           />
-          <Text box={[1144, 4299, 120]} mobile={[205, 5290, 120]} variant="note" color="white" nowrap className="reveal">
+          <Text box={[300, 5893, 120]} mobile={[205, 6290, 120]} variant="note" color="white" nowrap className="reveal">
             old logo
           </Text>
-          <Text box={[1637, 4299, 120]} mobile={[590, 5290, 120]} variant="note" color="white" nowrap className="reveal">
+          <Text box={[793, 5893, 120]} mobile={[590, 6290, 120]} variant="note" color="white" nowrap className="reveal">
             new logo
           </Text>
         </section>
 
         {/* 03 | ATLAS */}
         <section aria-labelledby="pp-03">
-          <Layer box={[0, 4763, 1970, 2977]} mobile={[0, 5700, 900, 1360]} className="pp-atlas-bg" aria-hidden>
+          <Layer box={[0, 6363, 1970, 2977]} mobile={[0, 6900, 900, 1360]} className="pp-atlas-bg" aria-hidden>
             <img src={img.atlasBackground.src} alt="" width={1970} height={2977} loading="lazy" decoding="async" />
           </Layer>
-          <Lotus box={[1764, 4591]} mobile={[730, 5470]} />
-          <Text as="h2" id="pp-03" box={[1483, 4671, 250]} mobile={[440, 5510, 270]} anchor="right" variant="section" color="moonshine" nowrap className="reveal">
+          <Lotus box={[1764, 6191]} mobile={[730, 6670]} />
+          <Text as="h2" id="pp-03" box={[1483, 6271, 250]} mobile={[440, 6710, 270]} anchor="right" variant="section" color="moonshine" nowrap className="reveal">
             03 | ATLAS
           </Text>
-          <Line src={line3} box={[1364, 4750, 400]} mobile={[310, 5580, 400]} from="right" />
-          <Text box={[1315, 4776, 600]} mobile={[252, 5600, 600]} anchor="right" variant="caption" color="white" nowrap className="reveal">
+          <Line src={line3} box={[1364, 6350, 400]} mobile={[310, 6780, 400]} from="right" />
+          <Text box={[1315, 6376, 600]} mobile={[252, 6800, 600]} anchor="right" variant="caption" color="white" nowrap className="reveal">
             painting &amp; digital installation | 2026
           </Text>
           <Video
             name="ua862-closeup"
             label="ATLAS in progress: the blue painting leaning against a wall, filmed close up."
-            box={[1204, 5152, 488.8, 869]}
-            mobile={[480, 5790, 340, 604]}
+            box={[1204, 6752, 488.8, 869]}
+            mobile={[480, 6990, 340, 604]}
           />
           <Video
             name="ua862-process"
             label="ATLAS in progress: the artist painting the large blue canvas on the floor."
-            box={[377, 5713, 688, 917]}
-            mobile={[70, 6190, 400, 533]}
+            box={[377, 7313, 688, 917]}
+            mobile={[70, 7390, 400, 533]}
           />
           <Text
             as="a"
             href={links.atlas}
-            box={[1302, 7344, 500]}
-            mobile={[352, 6930, 500]}
+            box={[1302, 8944, 500]}
+            mobile={[352, 8130, 500]}
             anchor="right"
             variant="mono"
             color="moonshine"
@@ -286,16 +327,16 @@ export default function ProjectPage() {
           </Text>
         </section>
 
-        <Text box={[809, 7793, 400]} mobile={[250, 7120, 400]} anchor="center" variant="note" color="white" nowrap className="reveal">
+        <Text box={[809, 9393, 400]} mobile={[250, 8320, 400]} anchor="center" variant="note" color="white" nowrap className="reveal">
           more creations coming...
         </Text>
 
         <footer className="pp-footer" aria-label="Contact">
-          <Logo href="./" mark={[34, 7905, 159, 161]} markMobile={[48, 7240, 161, 161]} word={[193, 7905]} wordMobile={[190, 7260]} />
-          <Text box={[333, 8092, 216]} mobile={[300, 7430, 216]} variant="note" color="white" nowrap>
+          <Logo href="./" mark={[34, 9505, 159, 161]} markMobile={[48, 8440, 161, 161]} word={[193, 9505]} wordMobile={[190, 8460]} />
+          <Text box={[333, 9692, 216]} mobile={[300, 8630, 216]} variant="note" color="white" nowrap>
             by jacqueline song
           </Text>
-          <ContactLines box={[1456, 8080, 480]} mobile={[48, 7520, 800]} anchor="right" />
+          <ContactLines box={[1456, 9680, 480]} mobile={[48, 8720, 800]} anchor="right" />
         </footer>
       </Canvas>
     </div>
