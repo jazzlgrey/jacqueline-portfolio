@@ -49,6 +49,18 @@ pre{overflow-x:auto;background:var(--panel);padding:12px 14px;font-size:13px;lin
 code{overflow-wrap:anywhere}
 #msg{font-size:13px;color:var(--muted);min-height:20px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+/* Wide screens: the plate is sized to the window height so the whole drawing
+   fits on screen, and the note, instruments and readout sit beside it. */
+@media(min-width:1000px){
+:root:not(.preview) body{display:grid;grid-template-columns:minmax(0,calc((100svh - 150px)*1.414)) minmax(300px,380px);grid-template-rows:auto repeat(5,auto) 1fr;column-gap:36px;justify-content:center;align-content:start;padding:0 max(3vw,24px) 24px}
+:root:not(.preview) header{grid-column:1/-1;padding-left:0;padding-right:0}
+:root:not(.preview) .plate{display:contents}
+:root:not(.preview) .fig{grid-column:1;grid-row:2/-1;align-self:start}
+:root:not(.preview) .note,:root:not(.preview) .bar,:root:not(.preview) .read,:root:not(.preview) details{grid-column:2;margin:0;padding:0 0 18px;max-width:none}
+:root:not(.preview) .bar{gap:14px 20px}
+:root:not(.preview) .read{flex-direction:column;gap:4px;font-size:15px}
+:root:not(.preview) details{padding-top:14px}
+}
 .preview body{overflow:hidden}.preview .bar,.preview #read,.preview details{display:none}
 </style>
 </head>
