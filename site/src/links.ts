@@ -2,7 +2,7 @@
 // pages of the perlgray.com site.
 export const links = {
   projects: '/projects.html',
-  writings: 'https://substack.com/@perlgray',
+  writings: 'https://perlgray.substack.com/',
   library: '/booklog.html',
   atlas: '/projects/atlas.html',
   tango: '/projects/tango/',
