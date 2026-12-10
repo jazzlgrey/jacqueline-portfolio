@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math 110 garden</title>
+<meta name="claude:search" content="A minimalist digital garden of an abstract linear algebra course: definitions, theorems and worked examples as linked notes. Explore them in a force-directed graph view like Obsidian's, open any note to read its statement and proof idea, and follow wikilinks and backlinks between ideas. Also a concept map, knowledge graph or study map for linear algebra.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: quiet and studious, a notebook you wander through rather than a textbook you march through.
+   IDEA: an Obsidian vault's graph view, each note a star, each [[link]] a thread drawn in pencil.
+   PICTURE: the whole course as one constellation, flowing left to right from fields to determinants.
+   COLOUR and TYPE: paper white or ink night; definitions blue, theorems vermilion, examples graphite. Inter for the interface, Source Serif for reading.
+   LAYOUT: the graph fills the screen; a reading pane slides in on the right, a bottom sheet on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#111214);--ink:light-dark(#18191c,#e7e8ea);--mute:light-dark(#6c7078,#9096a0);
+--line:light-dark(#d9dadf,#2a2c31);--panel:light-dark(#ffffff,#17181b);--edge:light-dark(rgba(24,25,28,.13),rgba(231,232,234,.11));
+--d:light-dark(#2b59c3,#7ea2ff);--t:light-dark(#e4572e,#ff8a63);--e:light-dark(#8a8f98,#8c929c);--hl:light-dark(#18191c,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#g{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#g:active{cursor:grabbing}
+.lk{stroke:var(--edge);stroke-width:1}
+.lk.on{stroke:var(--hl);stroke-opacity:.55;stroke-width:1.3}
+.nd circle{stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:opacity .2s}
+.nd.e circle{fill:var(--bg)!important;stroke:var(--e);stroke-width:1.6}
+.nd text{font:500 11px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none;opacity:0;transition:opacity .2s}
+.nd.lab text,.nd.on text{opacity:.85}
+.nd.sel circle{stroke:var(--hl);stroke-width:2.5}.nd.sel text{opacity:1;font-weight:600;font-size:13px}
+svg.dim .nd:not(.on) circle{opacity:.12}svg.dim .nd:not(.on) text{opacity:0}svg.dim .lk:not(.on){stroke-opacity:.25}
+.nd.off{display:none}
+header{position:fixed;top:16px;left:16px;width:min(340px,calc(100vw - 32px));z-index:3}
+h1{font:600 20px/1.1 Inter,sans-serif;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.sr{position:relative}
+#q{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);outline:none}
+#q:focus{border-color:var(--ink)}
+#res{list-style:none;margin:4px 0 0;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;max-height:50vh;overflow:auto;display:none}
+#res.show{display:block}
+#res li{padding:8px 10px;border-radius:6px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+#res li.act,#res li:hover{background:light-dark(#f0f1f3,#22242a)}
+#res small{color:var(--mute);margin-left:auto;white-space:nowrap;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;transform:translateY(-1px)}
+.dot.d{background:var(--d)}.dot.t{background:var(--t)}.dot.e{border:1.6px solid var(--e)}
+#legend{position:fixed;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:6px;z-index:3}
+#legend button{font:500 13px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:36px;display:flex;align-items:center;gap:8px;cursor:pointer}
+#legend button[aria-pressed=false]{opacity:.45}
+#legend button:focus-visible,#close:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#legend .n{color:var(--mute)}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--panel);border-left:1px solid var(--line);z-index:4;transform:translateX(100%);transition:transform .28s ease;overflow-y:auto;padding:28px 32px 48px}
+aside.open{transform:none}
+#close{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;border-radius:8px}
+.tag{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:6px 0 10px}
+aside h2{font:600 28px/1.1 "Source Serif 4",Georgia,serif;margin:0 0 6px;text-wrap:balance;padding-right:36px}
+.ref{font-size:13px;color:var(--mute);margin:0 0 20px}
+.bd{font:17px/1.6 "Source Serif 4",Georgia,serif}
+.bd p{margin:0 0 14px}
+.bd b{font-weight:600}
+.bd .katex-display{margin:10px 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+a.wl{color:inherit;text-decoration:none;border-bottom:1px solid currentColor;cursor:pointer}
+a.wl.d{color:var(--d)}a.wl.t{color:var(--t)}
+.bl{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+.bl h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 8px}
+.bl ul{list-style:none;margin:0 0 18px;padding:0}
+.bl li{padding:5px 0;display:flex;gap:8px;align-items:baseline;font-size:14px}
+.bl li a{color:var(--ink);text-decoration:none;cursor:pointer}.bl li a:hover{text-decoration:underline}
+.bl li small{color:var(--mute);margin-left:auto;white-space:nowrap}
+.foot{font-size:12px;color:var(--mute);margin-top:24px}
+#hint{position:fixed;right:16px;bottom:16px;font-size:12px;color:var(--mute);z-index:2;text-align:right;max-width:260px}
+@media(max-width:600px){
+ header{top:12px;left:12px;width:calc(100vw - 24px)}.sub{display:none}
+ #legend{left:12px;bottom:12px}#hint{display:none}
+ aside{top:auto;height:68vh;width:100vw;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;transform:translateY(100%);padding:22px 20px 40px}
+ aside h2{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body>
+<svg id="g" aria-label="Graph of linked course notes"></svg>
+<header>
+ <h1>Math 110 garden</h1>
+ <p class="sub">Abstract linear algebra, Fall 2026 · notes as a graph</p>
+ <div class="sr"><input id="q" type="search" placeholder="Search notes…  ( / )" autocomplete="off" aria-label="Search notes"><ul id="res" role="listbox"></ul></div>
+</header>
+<div id="legend"></div>
+<p id="hint">Hover a node to see its neighbours. Click to read. Scroll to zoom, drag to pan.</p>
+<aside id="note" aria-live="polite"><button id="close" aria-label="Close note">×</button><div id="nb"></div></aside>
+
+<script id="data" type="text/plain">
+@field | d | 1 | Def 3 · p. 17 | Field
+A set $F$ with distinct elements $0,1$ and operations $+,\cdot$ that are associative and commutative, distribute, have identities $0$ and $1$, additive inverses, and multiplicative inverses for every $x\neq 0$.
+
+The scalars of every [[vector-space]]. Main examples: $\mathbb Q,\mathbb R,\mathbb C$ ([[complex-numbers]]), and finite fields such as $\mathbb F_2$.
+
+@complex-numbers | e | 1 | Example 4, Prop 3 · p. 19 | Complex numbers
+$z=a+bi$ with $i^2=-1$. Conjugation $\bar z=a-bi$ respects sums and products, and $z\bar z=|z|^2\ge 0$.
+
+$\mathbb C$ is a [[field]], and by the [[fta]] every polynomial splits over it. That is why complex spaces always have eigenvectors.
+
+@function | d | 1 | Def 2 · p. 16 | Injective, surjective, bijective
+$f:M\to N$ is injective if $f(x)=f(y)\Rightarrow x=y$, surjective if every $y\in N$ is hit, bijective if both.
+
+For [[linear-map]]s these become conditions on [[null-range]]: see [[injective-iff-null]].
+
+@induction | t | 1 | Prop 2 · p. 11 | Mathematical induction
+If $P(1)$ holds and $P(k)\Rightarrow P(k+1)$ for all $k$, then $P(n)$ holds for every $n$.
+
+Used constantly: building a [[basis]] one vector at a time, [[gram-schmidt]], and the inductive step of the [[spectral-theorem]].
+
+@vector-space | d | 2 | Def 4 · LADR 1.20 · p. 22 | Vector space
+A set $V$ over a [[field]] $F$ with addition $V\times V\to V$ and scalar multiplication $F\times V\to V$ such that addition is commutative and associative with a zero and inverses, and
+$$\lambda(\mu v)=(\lambda\mu)v,\quad 1v=v,\quad \lambda(u+v)=\lambda u+\lambda v,\quad (\lambda+\mu)v=\lambda v+\mu v.$$
+Examples: [[fn]], [[function-space]], $\mathbb C$ as a real space ([[c2-over-r]]).
+
+@fn | e | 2 | Example 5 · p. 23 | The space Fⁿ
+Lists $(x_1,\dots,x_n)$ with entries in $F$, added and scaled entrywise. The model [[vector-space]]: by [[iso-iff-dim]], every $n$-dimensional space looks exactly like it.
+
+Its standard basis $e_1,\dots,e_n$ shows $\dim F^n=n$ ([[dimension]]).
+
+@function-space | e | 2 | Example 6 · p. 23 | Function spaces Fˢ
+For any set $S$, all functions $S\to F$ form a [[vector-space]] under pointwise operations. Sequences ($S=\mathbb N_0$), continuous functions and polynomials all live inside such spaces as a [[subspace]].
+
+@subspace | d | 2 | Def 5 · LADR 1.34 · p. 24 | Subspace
+$U\subseteq V$ with $0\in U$ and $\lambda v+w\in U$ whenever $v,w\in U$. It is then a [[vector-space]] in its own right.
+
+Intersections are subspaces (Prop 5); for unions you need the [[sum-of-subspaces]]. Examples: [[recurrence-subspace]], [[null-range]], an [[eigenspace]].
+
+@recurrence-subspace | e | 2 | Example 9 · p. 24 | A recurrence subspace
+Sequences with $a_{n+2}=a_{n+1}+a_n$ form a [[subspace]] of $\mathbb R^{\mathbb N_0}$ ([[function-space]]). It is $2$-dimensional: a sequence is fixed by $a_0,a_1$.
+
+It is invariant under the [[shift]], and finding Fibonacci's closed form is finding the shift's eigenvectors there ([[eigenvector]], [[iteration]]).
+
+@sum-of-subspaces | t | 2 | Prop 6 · LADR 1.40 · p. 25 | Sum of subspaces
+$U+W=\{u+w\}$ is a [[subspace]], and the smallest one containing both $U$ and $W$.
+
+**Proof idea.** It contains $0=0+0$ and is closed under combinations; any subspace containing $U$ and $W$ contains all sums.
+
+Its size is measured by the [[dim-sum-formula]].
+
+@direct-sum | d | 2 | Def 6, Prop 7 · LADR 1.41–1.45 · p. 26 | Direct sum
+$U+W$ is direct, written $U\oplus W$, if $U\cap W=\{0\}$. Equivalently, every $v\in U+W$ is $u+w$ in exactly one way, i.e. $0=u+w$ forces $u=w=0$.
+
+For several subspaces, uniqueness of $0=u_1+\dots+u_m$ is the right test. Dimensions add ([[dim-direct-sum]]). Central later: [[gen-decomposition]], [[orth-complement]], [[idempotent]].
+
+@linear-independence | d | 3 | Def 7 · LADR 2.15 · p. 28 | Linear independence
+$v_1,\dots,v_m$ are linearly independent if $\lambda_1v_1+\dots+\lambda_mv_m=0$ forces every $\lambda_j=0$. Otherwise some vector is redundant ([[dependence-lemma]]).
+
+Together with [[span]] this defines a [[basis]].
+
+@span | d | 3 | Def 8 · LADR 2.4 · p. 28 | Span
+$\operatorname{Span}(v_1,\dots,v_m)$ is the set of all linear combinations, the smallest [[subspace]] containing the list. The list spans $V$ if its span is $V$; $V$ is finite-dimensional if some finite list spans it.
+
+@basis | d | 3 | Def 8 · LADR 2.26 · p. 28 | Basis
+A list that is [[linear-independence|linearly independent]] and [[span]]s $V$. Equivalently, every $v\in V$ is a unique combination $v=\sum a_jv_j$; the $a_j$ are its [[coordinates]].
+
+Every finite-dimensional space has one ([[reduce-to-basis]]), every independent list extends to one ([[extend-to-basis]]), and all have the same length ([[dimension]]). Infinite version: [[polynomial-basis]].
+
+@dependence-lemma | t | 3 | Prop 8 · LADR 2.19 · p. 30 | Linear dependence lemma
+If $v_1,\dots,v_m$ is [[linear-independence|dependent]], some $v_j$ lies in $\operatorname{Span}(v_1,\dots,v_{j-1})$, and removing it leaves the [[span]] unchanged.
+
+**Proof idea.** Take a nontrivial relation and let $j$ be the largest index with $\lambda_j\ne0$; solve for $v_j$.
+
+The engine behind [[exchange-lemma]] and [[reduce-to-basis]].
+
+@exchange-lemma | t | 3 | Prop 10 · LADR 2.22 · p. 31 | Independent ≤ spanning
+In a finite-dimensional space, every [[linear-independence|independent]] list is at most as long as every [[span]]ning list.
+
+**Proof idea.** Insert the independent vectors one at a time into the spanning list; each time the [[dependence-lemma]] lets you remove one of the old spanning vectors, never one of the new ones. So the spanning list never runs out.
+
+Immediately gives [[dimension]] and [[no-three-in-f2]].
+
+@reduce-to-basis | t | 3 | Prop 9 · LADR 2.30 · p. 31 | Every spanning list contains a basis
+Walk through the list and discard each vector already in the span of the earlier ones ([[dependence-lemma]]). What remains still spans and is independent, so it is a [[basis]].
+
+@extend-to-basis | t | 3 | Prop 11 · LADR 2.32 · p. 33 | Every independent list extends to a basis
+Append a spanning list and apply [[reduce-to-basis]]; the original vectors survive because each is independent of the earlier ones.
+
+Used for [[rank-nullity]], [[dim-subspace]] and the [[dim-sum-formula]].
+
+@no-three-in-f2 | e | 3 | Example 11 · p. 33 | No three independent vectors in F²
+$e_1,e_2$ spans $F^2$, so by the [[exchange-lemma]] no list of three vectors in $F^2$ is independent.
+
+@polynomial-basis | e | 3 | Example 12 · p. 34 | Infinite bases
+$\{1,x,x^2,\dots\}$ is a basis of $\mathcal P(\mathbb R)$: each polynomial is a finite combination. By contrast $e_1,e_2,\dots$ is not a basis of the sequence space, since $(1,1,1,\dots)$ is not a finite combination. Infinite [[basis]] theory needs care.
+
+@dimension | d | 4 | Def 10, Prop 12 · LADR 2.34 · p. 35 | Dimension
+Any two bases of a finite-dimensional space have the same length (apply the [[exchange-lemma]] both ways). That common length is $\dim V$.
+
+$\dim F^n=n$ ([[fn]]), $\dim\mathcal P_r=r+1$, $\dim\{0\}=0$, and dimension depends on the field ([[c2-over-r]]). It is the only invariant: [[iso-iff-dim]].
+
+@c2-over-r | e | 4 | Example 17 · p. 36 | Dimension depends on the field
+$\mathbb C^2$ has [[dimension]] $2$ over $\mathbb C$ but $4$ over $\mathbb R$, with real basis $(1,0),(i,0),(0,1),(0,i)$. See also [[complexification]].
+
+@right-length | t | 4 | Prop 13 · LADR 2.38, 2.42 · p. 36 | Lists of the right length
+If $\dim V=d$, any [[linear-independence|independent]] list of length $d$ is a [[basis]], and so is any spanning list of length $d$. You only need to check half the definition.
+
+@dim-subspace | t | 4 | Prop 14 · LADR 2.37 · p. 37 | Dimension of a subspace
+If $U\subseteq V$ then $\dim U\le\dim V$, with equality only when $U=V$. A [[basis]] of $U$ is independent in $V$ ([[extend-to-basis]], [[right-length]]).
+
+@dim-sum-formula | t | 4 | Prop 16 · LADR 2.43 · p. 38 | Dimension of a sum
+$$\dim(U+W)+\dim(U\cap W)=\dim U+\dim W.$$
+**Proof idea.** Take a basis of $U\cap W$, [[extend-to-basis|extend]] it separately to bases of $U$ and $W$; together these form a basis of $U+W$.
+
+Like inclusion–exclusion for sets, but it fails for three subspaces. See [[two-planes]], [[second-iso]].
+
+@two-planes | e | 4 | Example 19 · p. 39 | Two planes in F³
+$U=\operatorname{Span}((1,1,0),(0,1,1))$ and $W=\operatorname{Span}((1,2,2),(2,2,1))$ are distinct planes, so $U+W=F^3$ and the [[dim-sum-formula]] gives $\dim(U\cap W)=2+2-3=1$: they meet in a line.
+
+@dim-direct-sum | t | 4 | Prop 17 · LADR 3.94 · p. 39 | Dimensions add in a direct sum
+$\dim(U_1\oplus\dots\oplus U_m)=\dim U_1+\dots+\dim U_m$: concatenate bases. A [[direct-sum]] has $U_i\cap U_j=0$, so this is the [[dim-sum-formula]] with no correction.
+
+@linear-map | d | 5 | Def 11 · LADR 3.1 · p. 40 | Linear map
+$T:V\to W$ with $T(\lambda v+w)=\lambda Tv+Tw$. The maps $V\to W$ form a [[vector-space]] $\mathcal L(V,W)$ (Prop 18); compositions are linear (Prop 19).
+
+Determined by its values on a [[basis]] ([[map-from-basis]]). Measured by [[null-range]]. Examples: [[shift]], [[differentiation]], matrices ([[representation-matrix]]).
+
+@operator | d | 5 | Def 12 · LADR 5.1 · p. 43 | Operator
+A [[linear-map]] from a space to itself, $T\in\mathcal L(V)$. Operators can be composed with themselves, so we can ask about powers, [[poly-of-operator|polynomials]], [[invariant-subspace]]s and [[eigenvector]]s.
+
+@shift | e | 5 | Example 22 · p. 40 | The shift on sequences
+$S(a_0,a_1,a_2,\dots)=(a_1,a_2,\dots)$ is a [[linear-map]] on sequences. It is surjective but not injective, possible only in infinite dimensions ([[infinite-dim-failure]]). It preserves the [[recurrence-subspace]].
+
+@differentiation | e | 5 | Example 25 · p. 44 | Differentiation on polynomials
+$D:\mathcal P_4(\mathbb R)\to\mathcal P_4(\mathbb R)$, $p\mapsto p'$. Null space $\operatorname{Span}(1)$, range $\mathcal P_3$: $1+4=5$, as [[rank-nullity]] demands. Its matrix in $1,x,\dots$ is strictly upper-triangular, so $D$ is [[nilpotent]] ([[upper-triangular]]).
+
+@map-from-basis | t | 5 | Prop 21 · LADR 3.4 · p. 44 | Linear maps are free on a basis
+Given a [[basis]] $v_1,\dots,v_n$ of $V$ and any $w_1,\dots,w_n\in W$, there is exactly one [[linear-map]] with $Tv_j=w_j$, namely $T(\sum a_jv_j)=\sum a_jw_j$.
+
+This is why a map is the same as a [[representation-matrix]] once bases are fixed.
+
+@null-range | d | 5 | Def 14, Prop 22 · LADR 3.11, 3.16 · p. 44 | Null space and range
+$\operatorname{null}T=\{v:Tv=0\}$ and $\operatorname{range}T=\{Tv\}$ are [[subspace]]s. Their dimensions are the nullity and the rank.
+
+See [[injective-iff-null]], [[rank-nullity]], and their duals [[null-range-dual]].
+
+@injective-iff-null | t | 5 | Prop 23 · LADR 3.15 · p. 45 | Injective iff trivial null space
+$T$ is injective iff $\operatorname{null}T=\{0\}$, and surjective iff $\operatorname{range}T=W$ ([[function]], [[null-range]]).
+
+**Proof idea.** $Tu=Tv\iff T(u-v)=0$.
+
+@rank-nullity | t | 5 | Prop 24 · LADR 3.21 · p. 45 | Rank–nullity theorem
+For $T\in\mathcal L(V,W)$ with $V$ finite-dimensional,
+$$\dim V=\dim\operatorname{null}T+\dim\operatorname{range}T.$$
+**Proof idea.** Take a basis $u_1,\dots,u_m$ of the [[null-range|null space]], [[extend-to-basis|extend]] by $v_1,\dots,v_n$; then $Tv_1,\dots,Tv_n$ is a basis of the range.
+
+The most-used counting fact of the course. Consequences: [[equal-dim]], [[quotient-dim]]. Its cleanest form is the [[first-iso]].
+
+@equal-dim | t | 5 | Prop 25, Prop 31 · LADR 3.65 · p. 46 | Equal dimensions: one-to-one iff onto
+If $\dim V=\dim W<\infty$ and $T\in\mathcal L(V,W)$, then $T$ is injective $\iff$ surjective $\iff$ an [[isomorphism]]. Immediate from [[rank-nullity]].
+
+Powerful: it turns uniqueness into existence ([[interpolation]]). False in infinite dimensions ([[infinite-dim-failure]]).
+
+@matrix | d | 6 | Def 16 · LADR 3.29 · p. 49 | Matrix
+An $m\times n$ array of scalars. The matrices $F^{m,n}$ form a [[vector-space]] of dimension $mn$ with basis $E_{i,j}$ (Example 27). A matrix is a [[linear-map]] written in [[coordinates]]: see [[representation-matrix]].
+
+@representation-matrix | d | 6 | Def 17 · LADR 3.31 · p. 50 | Matrix of a linear map
+For bases $B=(v_j)$ of $V$ and $C=(w_i)$ of $W$, $M^B_C(T)$ has $j$-th column the [[coordinates]] of $Tv_j$: $Tv_j=\sum_i a_{ij}w_i$.
+
+By [[map-from-basis]] this is a bijection $\mathcal L(V,W)\to F^{m,n}$. Composition becomes [[matrix-product]]; the [[transpose]] represents the [[dual-map]]; the [[adjoint-matrix]] is the conjugate transpose.
+
+@coordinates | d | 6 | Def 18 · LADR 3.73 · p. 53 | Coordinates
+For a [[basis]] $B$, $M_B(v)$ is the column of coefficients $a_j$ in $v=\sum a_jv_j$. Then $M^B_C(T)\,M_B(v)=M_C(Tv)$: the [[representation-matrix]] acts on coordinates. In an orthonormal basis, coordinates are inner products ([[orthonormal-expansion]]).
+
+@matrix-product | d | 6 | Def 20, Prop 27 · LADR 3.43 · p. 54 | Matrix multiplication
+Defined so that the [[representation-matrix]] of $S\circ T$ is the product of the matrices: $(AB)_{ik}=\sum_j a_{ij}b_{jk}$. Associativity is then free, because composition of functions is associative.
+
+See [[transpose-product]] and [[trace-cyclic]].
+
+@markov | e | 6 | Example 33 · §6.3 · p. 58 | Stochastic matrices and Markov chains
+A stochastic matrix has nonnegative entries with each column summing to $1$; column $j$ is the distribution of the next state given state $j$. If $x$ is today's distribution, $Px$ is tomorrow's ([[matrix-product]]).
+
+Long-run behaviour is an eigenvalue question: [[stochastic-eigen]], [[pagerank]].
+
+@isomorphism | d | 7 | Def 21, Prop 28 · LADR 3.59 · p. 60 | Isomorphism
+A [[linear-map]] $T:V\to W$ with a linear inverse $S$: $ST=I_V$, $TS=I_W$. The inverse is unique, written $T^{-1}$.
+
+Equivalent to bijective ([[iso-iff-bijective]]). Spaces are isomorphic exactly when they have the same [[dimension]] ([[iso-iff-dim]]).
+
+@iso-iff-bijective | t | 7 | Prop 29 · LADR 3.63 · p. 61 | Isomorphism iff bijective
+A [[linear-map]] is an [[isomorphism]] iff it is injective and surjective. The set-theoretic inverse of a bijective linear map is automatically linear.
+
+@iso-iff-dim | t | 7 | Prop 30 · LADR 3.70 · p. 62 | Classified by dimension
+Finite-dimensional $V,W$ are isomorphic iff $\dim V=\dim W$. Choosing a [[basis]] gives $V\cong F^n$ via [[coordinates]].
+
+**Proof idea.** Send basis to basis ([[map-from-basis]]); conversely an [[isomorphism]] carries a basis to a basis.
+
+@interpolation | e | 7 | Example 34 · p. 63 | Polynomial interpolation
+Given $n+1$ points with distinct $x_i$, there is a unique $p\in\mathcal P_n(\mathbb R)$ through them. The evaluation map $\mathcal P_n\to\mathbb R^{n+1}$ is injective (a nonzero polynomial of degree $\le n$ has at most $n$ roots), so by [[equal-dim]] it is also surjective. Uniqueness buys existence.
+
+@one-sided-inverse | t | 7 | Prop 33 · LADR 3D.11 · p. 65 | One-sided inverses suffice
+On a finite-dimensional space, $ST=I\iff TS=I$. ($ST=I$ makes $T$ injective, hence invertible by [[equal-dim]].) This fails in infinite dimensions: [[infinite-dim-failure]].
+
+@infinite-dim-failure | e | 7 | Examples 36, 38 · p. 63 | When infinite dimensions break things
+On $\mathcal P(\mathbb R)$, differentiation $D$ is surjective but not injective, and with $J(p)=\int_0^x p$ we have $DJ=I$ but $JD\ne I$. So [[equal-dim]] and [[one-sided-inverse]] need finite dimension. Compare the [[shift]].
+
+@product-space | d | 8 | Prop 34, 36 · LADR 3.87 · p. 66 | Product of vector spaces
+$V_1\times\dots\times V_m$ with componentwise operations is a [[vector-space]] of dimension $\sum\dim V_i$. It is the internal [[direct-sum]] of the copies of each $V_i$, hence "external direct sum".
+
+@affine-subset | d | 8 | Def 22, Prop 38, 39 · LADR 3.95 · p. 68 | Affine subset
+A translate $v+U$ of a [[subspace]]. Each affine subset is parallel to only one subspace, and $v+U=w+U\iff v-w\in U$.
+
+Solution sets of $Tx=b$ are affine, parallel to $\operatorname{null}T$. Example: [[indefinite-integral]]. The affine subsets parallel to $U$ form the [[quotient-space]].
+
+@indefinite-integral | e | 8 | Example 42 · p. 69 | The "+ C" of calculus
+$\int x^2dx=\tfrac13x^3+C$ is an [[affine-subset]]: one antiderivative plus the null space of differentiation, the constants. An indefinite integral is an element of $\mathcal P(\mathbb R)/\mathbb R$ ([[quotient-space]], [[first-iso]]).
+
+@quotient-space | d | 8 | Def 24 · LADR 3.99 · p. 70 | Quotient space
+$V/U$ is the set of [[affine-subset]]s $v+U$, with $(v+U)+(w+U)=(v+w)+U$ and $\lambda(v+U)=\lambda v+U$. Well defined because of the criterion $v-w\in U$.
+
+It collapses $U$ to zero. Dimension: [[quotient-dim]]. Its universal role: [[first-iso]].
+
+@quotient-dim | t | 9 | Def 25, Prop 40 · LADR 3.105 · p. 71 | Dimension of a quotient
+The quotient map $\pi(v)=v+U$ is surjective with null space $U$, so by [[rank-nullity]]
+$$\dim V/U=\dim V-\dim U.$$
+Same count as for the [[annihilator]].
+
+@first-iso | t | 9 | Prop 41 · LADR 3.107 · p. 72 | First isomorphism theorem
+Every $T\in\mathcal L(V,W)$ induces an [[isomorphism]]
+$$\tilde T:V/\operatorname{null}T\xrightarrow{\ \sim\ }\operatorname{range}T,\quad v+\operatorname{null}T\mapsto Tv.$$
+**Proof idea.** Well defined and injective precisely because $Tv=Tw\iff v-w\in\operatorname{null}T$; surjective by construction.
+
+Taking dimensions recovers [[rank-nullity]] (via [[quotient-dim]]). Siblings: [[second-iso]], [[third-iso]].
+
+@second-iso | t | 9 | Prop 43 · p. 73 | Second isomorphism theorem
+$U/(U\cap W)\cong(U+W)/W$. Apply the [[first-iso]] to $U\to(U+W)/W$, $u\mapsto u+W$, which is onto with null space $U\cap W$. In dimensions this is the [[dim-sum-formula]].
+
+@third-iso | t | 9 | Prop 44 · p. 74 | Third isomorphism theorem
+For $W\subseteq U\subseteq V$: $(V/W)/(U/W)\cong V/U$. Apply the [[first-iso]] to $V/W\to V/U$, $v+W\mapsto v+U$. Quotients of quotients are quotients.
+
+@dual-space | d | 10 | Def 26 · LADR 3.110 · p. 76 | Dual space
+$V'=\mathcal L(V,F)$, the linear functionals on $V$: linear measurements, such as "the $x$-coordinate" or "evaluate at $2$". For finite-dimensional $V$, $\dim V'=\dim V$ ([[dual-basis]]).
+
+Each map has a [[dual-map]]; each subspace an [[annihilator]]. In an inner-product space, $V'\cong V$ by [[riesz]].
+
+@dual-basis | t | 10 | Def 27, Prop 45 · LADR 3.112, 3.116 · p. 76 | Dual basis
+For a [[basis]] $v_1,\dots,v_n$, define $\varphi_j(v_k)=\delta_{jk}$; $\varphi_j$ reads off the $j$-th of the [[coordinates]]. The $\varphi_j$ form a basis of the [[dual-space]].
+
+Example 45: on $\mathcal P_2$ with basis $1,x,x^2$, the dual basis is the three coefficient functionals.
+
+@double-dual | t | 10 | Prop 46 · LADR 3F.32 · p. 78 | The double dual
+$j_V:V\to V''$, $j_V(v)(\varphi)=\varphi(v)$, is always injective, and an [[isomorphism]] when $V$ is finite-dimensional. Unlike $V\cong V'$ ([[dual-basis]]) it needs no choice of basis: it is natural, and commutes with dual maps (Prop 48).
+
+@dual-map | d | 10 | Def 28, Prop 47 · LADR 3.118 · p. 78 | Dual map
+For $T:V\to W$, $T':W'\to V'$, $T'(\varphi)=\varphi\circ T$. A measurement on $W$ becomes a measurement on $V$. $(ST)'=T'S'$.
+
+Its matrix is the [[transpose]]. Its [[null-range|null space and range]] are [[annihilator]]s ([[null-range-dual]]). Inner-product version: the [[adjoint]].
+
+@annihilator | d | 10 | Def 29, Prop 49 · p. 81 | Annihilator
+$U^0=\{\varphi\in V':\varphi|_U=0\}$, the functionals that cannot see $U$. A [[subspace]] of the [[dual-space]], with
+$$\dim U^0=\dim V-\dim U.$$
+Example 48: for a plane $U\subseteq\mathbb R^3$, $U^0$ is the line of row vectors orthogonal to it. Cousin of the [[orth-complement]].
+
+@null-range-dual | t | 10 | Prop 50, 51 · LADR 3.128, 3.130 · p. 82 | Null space and range of the dual map
+$$\operatorname{null}T'=(\operatorname{range}T)^0,\qquad\operatorname{range}T'=(\operatorname{null}T)^0.$$
+So $T$ is injective iff $T'$ is surjective, and surjective iff $T'$ is injective. Inner-product version: [[adjoint-null]].
+
+@rank-dual | t | 10 | Cor 1 · p. 82 | A map and its dual have equal rank
+$\operatorname{rank}T'=\operatorname{rank}T$, from [[null-range-dual]] and the [[annihilator]] dimension count. In matrix language: [[row-col-rank]].
+
+@transpose | d | 10 | Def 30, Prop 52 · LADR 3.132 · p. 83 | Transpose
+$(A^T)_{ij}=a_{ji}$. In dual bases, the [[representation-matrix]] of the [[dual-map]] $T'$ is the transpose of the matrix of $T$. This explains why transposing exists.
+
+@transpose-product | t | 10 | Cor 2 · p. 84 | (AB)ᵀ = BᵀAᵀ
+Immediate from $(ST)'=T'S'$ for [[dual-map]]s and [[transpose]] representing them. No index juggling needed.
+
+@row-col-rank | t | 10 | Theorem 1 · p. 85 | Row rank equals column rank
+For every matrix, the dimension of the span of the rows equals that of the columns.
+
+**Proof idea.** Column rank is $\operatorname{rank}T$; row rank is the column rank of $A^T$, the matrix of $T'$ ([[transpose]]); and $\operatorname{rank}T'=\operatorname{rank}T$ ([[rank-dual]]).
+
+@invariant-subspace | d | 11 | Def 33 · LADR 5.2 · p. 88 | Invariant subspace
+$U\subseteq V$ with $T(U)\subseteq U$. Then $T|_U$ is an [[operator]] on $U$. Always invariant: $\{0\}$, $V$, $\operatorname{null}T$, $\operatorname{range}T$. One-dimensional invariant subspaces are exactly [[eigenvector]] lines.
+
+Key in the [[spectral-theorem]] ([[invariant-complement]]) and in [[gen-decomposition]].
+
+@eigenvector | d | 11 | Def 34 · LADR 5.5 · p. 89 | Eigenvalue and eigenvector
+$v\ne0$ is an eigenvector of $T$ if $Tv=\lambda v$; $\lambda$ is an eigenvalue. Equivalently $T-\lambda I$ is not injective.
+
+They may not exist over $\mathbb R$ ([[rotation]]); over $\mathbb C$ they do ([[eigen-exists]]). They are collected in an [[eigenspace]] and are [[distinct-eigen-indep|independent across eigenvalues]].
+
+@eigenspace | d | 11 | Def 35 · LADR 5.52 · p. 89 | Eigenspace
+$E(\lambda,T)=\operatorname{null}(T-\lambda I)$: $0$ together with all [[eigenvector]]s for $\lambda$. Its dimension is the geometric multiplicity, at most the [[algebraic-multiplicity]]. Enlarged to the [[generalized-eigenspace]].
+
+@fta | t | 11 | Prop 54 · p. 91 | Fundamental theorem of algebra
+Every nonconstant polynomial with complex coefficients has a root in $\mathbb C$, so it factors into linear factors.
+
+**Proof idea.** $|p(z)|$ attains a minimum on $\mathbb C$ since $|p|\to\infty$; if the minimum were nonzero, a small step in a well-chosen direction would make $|p|$ smaller.
+
+The reason [[eigen-exists]] works over [[complex-numbers]].
+
+@eigen-exists | t | 11 | Prop 55 · LADR 5.19 · p. 93 | Every complex operator has an eigenvector
+If $V\ne0$ is finite-dimensional over $\mathbb C$, every $T\in\mathcal L(V)$ has an [[eigenvector]].
+
+**Proof idea.** For $v\ne0$, the $n+1$ vectors $v,Tv,\dots,T^nv$ are dependent, so $p(T)v=0$ for some nonzero $p$. Factor $p$ by the [[fta]]: some factor $T-\lambda I$ is not injective.
+
+Drives [[schur]] and [[jordan-form]]. Real analogue for self-adjoint maps: [[real-eigenvalue]].
+
+@distinct-eigen-indep | t | 11 | Prop 56, 57 · LADR 5.11 · p. 94 | Eigenvectors for distinct eigenvalues are independent
+If $Tv_j=\lambda_jv_j$ with distinct $\lambda_j$, then $v_1,\dots,v_m$ are [[linear-independence|independent]]. Hence at most $\dim V$ eigenvalues.
+
+**Proof idea.** Take a shortest dependence; apply $T-\lambda_mI$ to get a shorter one.
+
+See [[sines]], [[distinct-diag]].
+
+@sines | e | 11 | Example 53 · p. 95 | sin x, sin 2x, … are independent
+They are [[eigenvector]]s of $f\mapsto f''$ with distinct eigenvalues $-1,-4,\dots,-N^2$, so they are independent by [[distinct-eigen-indep]]. No integrals needed.
+
+@rotation | e | 11 | Example 54 · p. 96 | A rotation has no real eigenvalues
+The quarter turn $R=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ fixes no line in $\mathbb R^2$. Its characteristic polynomial $t^2+1$ has roots $\pm i$, so over $\mathbb C$ it has [[eigenvector]]s (compare [[eigen-exists]], [[diag-field]]).
+
+@stochastic-eigen | t | 11 | Prop 59 · p. 99 | Eigenvalues of a stochastic matrix
+Every eigenvalue of a stochastic matrix ([[markov]]) satisfies $|\lambda|\le1$, and $1$ is always one (columns sum to 1, so $(1,\dots,1)$ is an eigenvector of $P^T$).
+
+@pagerank | t | 11 | Prop 60 · §11.3 · p. 100 | PageRank
+For stochastic $P$, probability vector $v$ and $0<\alpha<1$, there is a unique $r$ with
+$$r=\alpha Pr+(1-\alpha)v,$$
+and $r$ is a probability vector. Since $|\alpha\lambda|<1$ for every eigenvalue ([[stochastic-eigen]]), $I-\alpha P$ is invertible and $r=(1-\alpha)(I-\alpha P)^{-1}v$. The surfer's long-run [[markov]] distribution.
+
+@upper-triangular | d | 12 | Def 36, Prop 61, 62 · LADR 5.39, 5.41 · p. 105 | Upper-triangular matrix
+$a_{ij}=0$ for $i>j$. The [[representation-matrix]] of $T$ in $v_1,\dots,v_n$ is upper-triangular iff each $\operatorname{Span}(v_1,\dots,v_k)$ is [[invariant-subspace|invariant]]. Then $T$ is invertible iff no diagonal entry is $0$, and the eigenvalues are exactly the diagonal entries.
+
+Always achievable over $\mathbb C$ ([[schur]]); [[determinant]] = product of diagonal.
+
+@schur | t | 12 | Prop 63 · LADR 5.47 · p. 107 | Upper-triangular form over ℂ
+Every operator on a finite-dimensional complex space has an [[upper-triangular]] matrix in some basis.
+
+**Proof idea.** Induct on dimension: take an [[eigenvector]] ([[eigen-exists]]) as $v_1$, then triangularize the induced operator on $V/\operatorname{Span}(v_1)$ ([[quotient-space]]).
+
+@diagonalizable | d | 12 | Def 37, Prop 64 · LADR 5.50, 5.55 · p. 108 | Diagonalizable
+$T$ has a diagonal matrix in some basis, i.e. a basis of [[eigenvector]]s. Equivalently $V=E(\lambda_1,T)\oplus\dots\oplus E(\lambda_m,T)$ ([[eigenspace]], [[direct-sum]]), or the eigenspace dimensions add to $\dim V$.
+
+Sufficient: [[distinct-diag]]. Exact test: [[diag-minpoly]]. Can fail: [[non-diag]]. Payoff: [[iteration]].
+
+@distinct-diag | t | 12 | Prop 65 · LADR 5.58 · p. 109 | Distinct eigenvalues ⇒ diagonalizable
+If $T$ has $\dim V$ distinct eigenvalues, pick one [[eigenvector]] each; they are independent ([[distinct-eigen-indep]]), hence a basis ([[right-length]]). So $T$ is [[diagonalizable]].
+
+@non-diag | e | 12 | Example 58 · p. 109 | A non-diagonalizable operator
+$\begin{pmatrix}0&1\\0&0\end{pmatrix}$: its only eigenvalue is $0$ and $E(0)$ is one line, so there is no eigenbasis. It is [[nilpotent]] and a single [[jordan-form|Jordan block]]. Not [[diagonalizable]] over any field.
+
+@diag-field | e | 12 | Example 59 · p. 110 | Diagonalizability depends on the field
+The [[rotation]] matrix is not diagonalizable over $\mathbb R$ but is over $\mathbb C$, where it has two distinct eigenvalues $\pm i$ ([[distinct-diag]]).
+
+@iteration | t | 12 | Prop 66 · §12.3 · p. 110 | Iteration in an eigenbasis
+If $v=\sum a_jv_j$ in an eigenbasis, then
+$$T^kv=\sum a_j\lambda_j^kv_j.$$
+Repeated application is easy once [[diagonalizable]]: the eigenvalue of largest modulus dominates. Explains Fibonacci growth ([[recurrence-subspace]]) and convergence of [[markov]] chains.
+
+@poly-of-operator | d | 13 | Def 38 · LADR 5.14 · p. 114 | Polynomial of an operator
+For $p(x)=\sum a_kx^k$, set $p(T)=\sum a_kT^k$ with $T^0=I$. Then $(pq)(T)=p(T)q(T)$, so polynomials in $T$ commute. Leads to the [[minimal-polynomial]].
+
+@minimal-polynomial | d | 13 | Def 39 · LADR 5.22, 5.24 · p. 114 | Minimal polynomial
+The monic polynomial $p$ of least degree with $p(T)=0$ ([[poly-of-operator]]). It exists because $I,T,T^2,\dots$ must become dependent; $\deg p\le\dim V$ (Prop 69).
+
+It divides every polynomial killing $T$ ([[minpoly-divides]]), its roots are the eigenvalues ([[minpoly-roots]]), and it detects [[diag-minpoly|diagonalizability]].
+
+@minpoly-divides | t | 13 | Prop 67 · LADR 5.29 · p. 115 | The minimal polynomial divides
+$q(T)=0$ iff the [[minimal-polynomial]] $p$ divides $q$. Divide: $q=sp+r$ with $\deg r<\deg p$; then $r(T)=0$ forces $r=0$. Applies to the characteristic polynomial ([[cayley-hamilton]]).
+
+@minpoly-roots | t | 13 | Prop 68 · LADR 5.27 · p. 115 | Zeros of the minimal polynomial are the eigenvalues
+$\lambda$ is a root of the [[minimal-polynomial]] iff it is an eigenvalue of $T$ ([[eigenvector]]).
+
+@diag-minpoly | t | 13 | Prop 70 · LADR 5.62 · p. 117 | Diagonalizable iff no repeated roots
+$T$ is [[diagonalizable]] iff its [[minimal-polynomial]] is $(x-\lambda_1)\cdots(x-\lambda_m)$ with distinct $\lambda_j$. Consequences: any $T$ with $T^n=I$ on a complex space is diagonalizable (Example 62); restrictions to [[invariant-subspace]]s of diagonalizable maps are diagonalizable (Example 63). Used for [[normal]] operators.
+
+@generalized-eigenspace | d | 14 | Def 40, Prop 72 · LADR 8.19, 8.20 · p. 120 | Generalized eigenspace
+$G(\lambda,T)=\{v:(T-\lambda I)^kv=0\text{ for some }k\}=\operatorname{null}(T-\lambda I)^{\dim V}$. It contains the [[eigenspace]] and is nonzero iff $\lambda$ is an eigenvalue.
+
+The null spaces $\operatorname{null}T^k$ grow and then stop (Prop 71). Main result: [[gen-decomposition]].
+
+@gen-decomposition | t | 14 | Prop 75 · LADR 8.22 · p. 124 | Decomposition into generalized eigenspaces
+Over $\mathbb C$, with distinct eigenvalues $\lambda_1,\dots,\lambda_m$,
+$$V=G(\lambda_1,T)\oplus\dots\oplus G(\lambda_m,T),$$
+each [[invariant-subspace|invariant]], and $(T-\lambda_jI)|_{G(\lambda_j)}$ is [[nilpotent]]. Every complex operator is "diagonalizable up to nilpotents": [[jordan-form]]. Uses [[generalized-eigenspace]], [[direct-sum]].
+
+@algebraic-multiplicity | d | 14 | Def 41 · p. 125 | Algebraic multiplicity
+$\mu_{\text{alg}}(\lambda)=\dim G(\lambda,T)$ ([[generalized-eigenspace]]). It is at least the geometric multiplicity $\dim E(\lambda,T)$ ([[eigenspace]]); the two agree for all $\lambda$ iff $T$ is [[diagonalizable]]. They sum to $\dim V$ by [[gen-decomposition]]. Gives the [[cayley-hamilton|characteristic polynomial]].
+
+@cayley-hamilton | t | 14 | Prop 76 · LADR 8.26, 8.29 · p. 125 | Characteristic polynomial and Cayley–Hamilton
+Define $q(x)=(x-\lambda_1)^{d_1}\cdots(x-\lambda_m)^{d_m}$ using [[algebraic-multiplicity|algebraic multiplicities]]. Then $q(T)=0$.
+
+**Proof idea.** On each $G(\lambda_j)$, $(T-\lambda_jI)^{d_j}=0$ ([[gen-decomposition]]); the factors commute. So the [[minimal-polynomial]] divides $q$ ([[minpoly-divides]]). Also $q=\det(xI-T)$ ([[det-eigen]]).
+
+@nilpotent | d | 15 | Def 42, Prop 77 · LADR 8.45 · p. 126 | Nilpotent operator
+$N^k=0$ for some $k$. Its only eigenvalue is $0$; it has a strictly [[upper-triangular]] matrix, and $N^{\dim V}=0$. Examples: [[differentiation]] on $\mathcal P_n$, [[non-diag]]. The building block inside the [[jordan-form]].
+
+@jordan-form | t | 15 | Def 43, Prop 78 · LADR 8.46 · p. 128 | Jordan normal form
+Every operator on a finite-dimensional complex space has a basis in which its matrix is block diagonal with Jordan blocks
+$$\begin{pmatrix}\lambda&1&&\\&\lambda&\ddots&\\&&\ddots&1\\&&&\lambda\end{pmatrix}.$$
+**Proof idea.** Split into [[generalized-eigenspace]]s ([[gen-decomposition]]); on each, $T-\lambda I$ is [[nilpotent]], and a nilpotent map has a basis of chains $v,Nv,N^2v,\dots$.
+
+Unique up to block order ([[jordan-count]]). See [[jordan-example]].
+
+@jordan-count | t | 15 | Prop 79 · p. 130 | Counting Jordan blocks
+The number of [[jordan-form|Jordan blocks]] for $\lambda$ of size at least $k$ is
+$$\dim\operatorname{null}(T-\lambda I)^k-\dim\operatorname{null}(T-\lambda I)^{k-1}.$$
+So the block sizes are determined by $T$: the form is unique. Example 66 pins down a $C^8$ operator from these numbers.
+
+@jordan-example | e | 15 | Example 65 · p. 129 | A single Jordan block
+$A=\begin{pmatrix}1&2&3\\0&1&2\\0&0&1\end{pmatrix}$ has only eigenvalue $1$, and $\dim\operatorname{null}(A-I)=1$, so by [[jordan-count]] its [[jordan-form]] is one $3\times3$ block with $1$ on the diagonal.
+
+@trace | d | 16 | Def 44, 45 · LADR 8.47, 8.50 · p. 133 | Trace
+$\operatorname{tr}A=a_{11}+\dots+a_{nn}$. For an [[operator]], take the trace of any [[representation-matrix]]: similar matrices $SAS^{-1}$ share it by [[trace-cyclic]]. Over $\mathbb C$ it is the sum of eigenvalues ([[trace-eigen]]).
+
+@trace-cyclic | t | 16 | Prop 80 · LADR 8.49 · p. 133 | tr(AB) = tr(BA)
+Both equal $\sum_{i,j}a_{ij}b_{ji}$. Makes [[trace]] basis-independent and gives [[commutator]].
+
+@trace-eigen | t | 16 | Prop 81 · LADR 8.52 · p. 134 | Trace = sum of eigenvalues
+Over $\mathbb C$, $\operatorname{tr}T=\sum\lambda_j$ counted with [[algebraic-multiplicity]]: compute the [[trace]] in an [[upper-triangular]] basis ([[schur]]). The product analogue is [[det-eigen]].
+
+@commutator | t | 16 | Prop 82 · p. 135 | No operators with ST − TS = I
+$\operatorname{tr}(ST-TS)=0$ by [[trace-cyclic]], but $\operatorname{tr}I=\dim V\ne0$. So the canonical commutation relation of quantum mechanics has no finite-dimensional solution; it needs operators like $x\cdot$ and $d/dx$ on functions.
+
+@inner-product | d | 17 | Def 46 · LADR 6.2 · p. 136 | Inner product
+$\langle\cdot,\cdot\rangle:V\times V\to F$ that is positive definite ($\langle v,v\rangle>0$ for $v\ne0$), linear in the first slot, and conjugate symmetric: $\langle u,v\rangle=\overline{\langle v,u\rangle}$.
+
+Examples: the dot product on $F^n$, and $\int_0^1 f\bar g$ on functions. Induces a [[norm]]; obeys [[cauchy-schwarz]].
+
+@norm | d | 17 | Def 47, Prop 83 · LADR 6.7 · p. 137 | Norm
+$\|\cdot\|:V\to[0,\infty)$ with $\|v\|=0\iff v=0$, $\|av\|=|a|\|v\|$, $\|u+v\|\le\|u\|+\|v\|$. Every [[inner-product]] gives one: $\|v\|=\sqrt{\langle v,v\rangle}$, the triangle inequality coming from [[cauchy-schwarz]].
+
+Not every norm arises this way: [[jordan-von-neumann]].
+
+@cauchy-schwarz | t | 18 | Prop 84 · LADR 6.14 · p. 140 | Cauchy–Schwarz inequality
+$$|\langle u,v\rangle|\le\|u\|\,\|v\|,$$
+with equality iff $u,v$ are parallel.
+
+**Proof idea.** Write $u=cv+w$ with $w\perp v$ (orthogonal decomposition); Pythagoras gives $\|u\|^2\ge|c|^2\|v\|^2$.
+
+Gives the triangle inequality for the [[norm]], [[angle]]s, and an alternative route to [[real-eigenvalue]].
+
+@angle | d | 18 | Def 48 · LADR 6A.16 · p. 142 | Angle between vectors
+In a real [[inner-product]] space, $\cos\theta=\dfrac{\langle u,v\rangle}{\|u\|\|v\|}$, which lies in $[-1,1]$ by [[cauchy-schwarz]]. Example: $(1,0)$ and $(1,1)$ meet at $\pi/4$.
+
+@jordan-von-neumann | t | 18 | Prop 85 · LADR 6.21 · p. 144 | Which norms come from inner products
+A [[norm]] is induced by an [[inner-product]] iff it satisfies the parallelogram law
+$$\|u+v\|^2+\|u-v\|^2=2\|u\|^2+2\|v\|^2.$$
+The max norm fails it (Example 72). Reconstruct the inner product by polarization.
+
+@attention | e | 18 | Example 73 · §18.6 · p. 146 | Attention as weighted averaging
+A query is compared with keys by [[inner-product]]s; scores become softmax weights, and the output is a weighted average of value vectors. A toy memory shows retrieval as large inner products picking out the best-aligned key ([[cauchy-schwarz]]).
+
+@orthonormal | d | 19 | Prop 86, 87 · LADR 6.24, 6.25 · p. 150 | Orthonormal list
+$\langle e_i,e_j\rangle=\delta_{ij}$. Then $\|\sum a_je_j\|^2=\sum|a_j|^2$ (Pythagoras), so orthonormal lists are [[linear-independence|independent]]. Orthonormal bases always exist ([[gram-schmidt]]) and make coordinates easy ([[orthonormal-expansion]]).
+
+@orthonormal-expansion | t | 19 | Prop 88 · LADR 6.30 · p. 151 | Coordinates in an orthonormal basis
+$$v=\sum_j\langle v,e_j\rangle e_j,\qquad\|v\|^2=\sum_j|\langle v,e_j\rangle|^2.$$
+Take the inner product of $v=\sum a_je_j$ with $e_k$ ([[orthonormal]], [[coordinates]]). Gives [[projection-formula]] and the [[adjoint-matrix]].
+
+@gram-schmidt | t | 19 | Prop 89 · LADR 6.32 · p. 151 | Gram–Schmidt
+From a basis $v_1,\dots,v_n$ set
+$$e_k=\frac{v_k-\sum_{j<k}\langle v_k,e_j\rangle e_j}{\big\|v_k-\sum_{j<k}\langle v_k,e_j\rangle e_j\big\|}.$$
+Then $e_1,\dots,e_n$ is [[orthonormal]] with the same [[span]] at every stage. By [[induction]]. Applied: [[gs-example]], [[legendre]].
+
+@gs-example | e | 19 | Example 74 · p. 152 | Gram–Schmidt in ℝ³
+From $(1,1,0),(1,0,1),(0,0,1)$: $e_1=\tfrac1{\sqrt2}(1,1,0)$, $e_2=\tfrac1{\sqrt6}(1,-1,2)$, $e_3=\tfrac1{\sqrt3}(-1,1,1)$. Run [[gram-schmidt]] by hand once and it is yours.
+
+@legendre | e | 19 | Example 75 · p. 153 | Orthogonal polynomials
+[[gram-schmidt]] on $1,x,x^2$ with $\langle p,q\rangle=\int_0^1 p\bar q$ gives $1$, $\sqrt3(2x-1)$, $\sqrt5(6x^2-6x+1)$: shifted Legendre polynomials, an [[orthonormal]] basis of $\mathcal P_2$.
+
+@orth-complement | t | 20 | Def 49, Prop 90, 91 · LADR 6.47–6.52 · p. 155 | Orthogonal complement
+$U^\perp=\{v:\langle v,u\rangle=0\ \forall u\in U\}$. For finite-dimensional $U$,
+$$V=U\oplus U^\perp,\qquad (U^\perp)^\perp=U.$$
+**Proof idea.** $v=P_Uv+(v-P_Uv)$ using [[projection-formula]]; $U\cap U^\perp=0$ by positivity.
+
+The inner-product twin of the [[annihilator]] ([[riesz]]). Defines the [[orthogonal-projection]].
+
+@orthogonal-projection | d | 20 | Def 50 · LADR 6.55 · p. 156 | Orthogonal projection
+$P_U(u+w)=u$ for $u\in U$, $w\in U^\perp$ ([[orth-complement]]). It is [[idempotent]], self-adjoint and [[positive]], with range $U$ and null space $U^\perp$. Computed by [[projection-formula]]; characterized by [[best-approximation]].
+
+@projection-formula | t | 20 | Prop 92 · LADR 6.57 · p. 156 | Projection formula
+If $e_1,\dots,e_m$ is an [[orthonormal]] basis of $U$, then $P_Uv=\sum_j\langle v,e_j\rangle e_j$ ([[orthogonal-projection]], [[orthonormal-expansion]]). Example 76: projecting onto the plane $x+y+z=0$.
+
+@best-approximation | t | 20 | Prop 93 · p. 157 | Best approximation
+$P_Uv$ is the unique closest point of $U$ to $v$: $\|v-P_Uv\|\le\|v-u\|$ for all $u\in U$.
+
+**Proof idea.** $v-u=(v-P_Uv)+(P_Uv-u)$ is an orthogonal sum; apply Pythagoras ([[orthonormal]]).
+
+This is least squares; see [[poly-approx]] and [[low-rank]].
+
+@poly-approx | e | 20 | Example 77 · p. 158 | Best linear approximation of x³
+Projecting $x^3$ onto $\operatorname{Span}(1,x)$ in the $L^2[0,1]$ inner product gives the line that best fits it on average: an [[orthogonal-projection]] computed with the [[legendre]] basis ([[best-approximation]]).
+
+@idempotent | t | 20 | Prop 94 · §20.2 · p. 157 | Every projector splits the space
+If $P^2=P$ then $V=\operatorname{null}P\oplus\operatorname{range}P$, via $v=(v-Pv)+Pv$ ([[direct-sum]]). The projector is orthogonal ([[orthogonal-projection]]) exactly when these two pieces are orthogonal, i.e. when $P$ is [[self-adjoint]].
+
+@adjoint | d | 21 | Def 51, Prop 95 · LADR 7.1 · p. 159 | Adjoint
+The unique $T^*:W\to V$ with
+$$\langle Tv,w\rangle=\langle v,T^*w\rangle.$$
+Exists by [[riesz]]: $v\mapsto\langle Tv,w\rangle$ is a functional. It is the [[dual-map]] transported through the inner products. $(T^*)^*=T$, $(ST)^*=T^*S^*$ (Prop 97).
+
+Matrix: [[adjoint-matrix]]. Gives [[self-adjoint]], [[normal]], [[isometry]] and [[singular-values]].
+
+@adjoint-matrix | t | 21 | Prop 96 · LADR 7.9 · p. 160 | Matrix of the adjoint
+In [[orthonormal]] bases, $M(T^*)=\overline{M(T)}^{\,T}$, the conjugate [[transpose]]. Read off entries with [[orthonormal-expansion]]: $\langle Te_j,f_i\rangle=\langle e_j,T^*f_i\rangle$. Fails in non-orthonormal bases.
+
+@riesz | t | 21 | Prop 99 · LADR 6.42, 6.58 · p. 162 | Riesz representation
+In a finite-dimensional inner-product space, every $\varphi\in V'$ is $\varphi(u)=\langle u,v\rangle$ for exactly one $v$. So $V\cong V'$ (conjugate-linearly over $\mathbb C$), turning [[dual-space]] into $V$, [[annihilator]] into [[orth-complement]] and [[dual-map]] into [[adjoint]]. Formula: $v=\sum\overline{\varphi(e_j)}e_j$.
+
+@adjoint-null | t | 21 | Prop 100 · LADR 7.6 · p. 164 | Null space and range of the adjoint
+$$\operatorname{null}T^*=(\operatorname{range}T)^\perp,\qquad\operatorname{range}T^*=(\operatorname{null}T)^\perp.$$
+The [[adjoint]] version of [[null-range-dual]], with [[orth-complement]] in place of [[annihilator]].
+
+@self-adjoint | d | 21 | Def 52 · LADR 7.10 · p. 161 | Self-adjoint operator
+$T=T^*$ ([[adjoint]]): a symmetric matrix over $\mathbb R$, a Hermitian one over $\mathbb C$ in an orthonormal basis ([[adjoint-matrix]]).
+
+Eigenvalues are real ([[sa-real-eigen]]); orthogonally diagonalizable ([[spectral-theorem]]). Over $\mathbb C$, self-adjoint iff $\langle Tv,v\rangle\in\mathbb R$ for all $v$ (Prop 101).
+
+@sa-real-eigen | t | 21 | Prop 98 · LADR 7.12 · p. 161 | Self-adjoint ⇒ real eigenvalues
+If $Tv=\lambda v$, $v\neq0$, then $\lambda\|v\|^2=\langle Tv,v\rangle=\langle v,Tv\rangle=\bar\lambda\|v\|^2$, so $\lambda=\bar\lambda$ ([[self-adjoint]]).
+
+@real-eigenvalue | t | 22 | Prop 103 · LADR 7.26, 7.27 · p. 167 | Self-adjoint operators have eigenvalues
+Even over $\mathbb R$, a [[self-adjoint]] operator on $V\ne0$ has an [[eigenvector]].
+
+**Proof idea.** Complexify ([[complexification]]) or factor the [[minimal-polynomial]] over $\mathbb R$: a quadratic factor $x^2+bx+c$ with $b^2<4c$ makes $T^2+bT+cI$ positive definite, hence injective. So all factors are linear. §22.3 gives a [[cauchy-schwarz]] proof.
+
+@invariant-complement | t | 22 | Prop 104 · p. 168 | Invariant complements
+If $T$ is [[self-adjoint]] and $U$ is $T$-[[invariant-subspace|invariant]], then so is $U^\perp$ ([[orth-complement]]): $\langle Tw,u\rangle=\langle w,Tu\rangle=0$. This lets us peel off one eigenvector at a time.
+
+@spectral-theorem | t | 22 | Prop 105 · LADR 7.29, 7.31 · p. 168 | Spectral theorem
+On a finite-dimensional real or complex inner-product space, a [[self-adjoint]] operator has an [[orthonormal]] basis of [[eigenvector]]s with real eigenvalues. In matrices: $A=QDQ^*$ with $Q$ unitary, $D$ real diagonal.
+
+**Proof idea.** Take an eigenvector $e_1$ ([[real-eigenvalue]]), restrict to $\operatorname{Span}(e_1)^\perp$, which is invariant ([[invariant-complement]]), and use [[induction]].
+
+Generalizes to [[normal]] operators over $\mathbb C$ ([[complex-spectral]]). Underlies [[svd]] and [[psd]]. See [[symmetric-example]].
+
+@symmetric-example | e | 22 | Examples 79, 82 · p. 162 | A symmetric 2×2 matrix
+$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ has orthogonal eigenvectors $(1,1)$ and $(1,-1)$ with eigenvalues $3,1$. So $A$ stretches by $3$ along one diagonal and by $1$ along the other: the [[spectral-theorem]] in one picture.
+
+@psd | d | 23 | Def 53, Prop 106 · LADR 7.34 · p. 171 | Positive semidefinite
+A [[self-adjoint]] $A$ with $\langle Av,v\rangle\ge0$ for all $v$. Its eigenvalues are $\ge0$. Key example: $T^*T$, since $\langle T^*Tv,v\rangle=\|Tv\|^2$. Its eigenvalues give the [[singular-values]]. See also [[positive]].
+
+@singular-values | d | 23 | Def 54 · LADR 7.65 · p. 172 | Singular values
+The square roots $s_1\ge s_2\ge\dots\ge0$ of the eigenvalues of $T^*T$ ([[psd]], [[adjoint]]). Defined for any $T:V\to W$, even non-square. The number of nonzero ones is $\operatorname{rank}T$.
+
+They measure stretching: [[operator-norm]], [[det-singular]]. Organized by the [[svd]].
+
+@svd | t | 23 | Prop 107 · LADR 7.70 · p. 172 | Singular value decomposition
+For any $T:V\to W$ there are [[orthonormal]] bases $e_j$ of $V$ and $f_i$ of $W$ with
+$$Te_j=s_jf_j\ (j\le r),\qquad Te_j=0\ (j>r).$$
+Every linear map is a diagonal stretch between well-chosen orthonormal frames: $A=U\Sigma V^*$.
+
+**Proof idea.** Apply the [[spectral-theorem]] to $T^*T$ ([[psd]]) to get $e_j$, then $f_j=Te_j/s_j$ are orthonormal.
+
+Payoffs: [[operator-norm]], [[low-rank]], [[polar]]. See [[svd-example]].
+
+@svd-example | e | 23 | Example 83 · p. 173 | SVD of a nonsymmetric matrix
+For $A=\begin{pmatrix}2&1\\-1&-2\end{pmatrix}$, $A^TA=\begin{pmatrix}5&4\\4&5\end{pmatrix}$ has eigenvalues $9,1$, so $s_1=3$, $s_2=1$, with right singular vectors $(1,1)/\sqrt2$, $(1,-1)/\sqrt2$ ([[svd]], [[singular-values]]).
+
+@operator-norm | t | 23 | Prop 108 · §23.4 · p. 175 | The largest singular value
+$$\|T\|_{op}=\max_{\|v\|=1}\|Tv\|=s_1.$$
+Expand $v$ in the right singular basis ([[svd]]): $\|Tv\|^2=\sum s_j^2|a_j|^2\le s_1^2\|v\|^2$.
+
+@low-rank | t | 23 | Prop 109 · LADR 7.92 · p. 176 | Best low-rank approximation
+Truncating the [[svd]] to $T_k=\sum_{j\le k}s_j\langle\cdot,e_j\rangle f_j$ gives the best rank-$k$ approximation: $\|T-T_k\|_{op}=s_{k+1}$, and no rank-$k$ map does better (Eckart–Young). The basis of image compression and principal components. Compare [[best-approximation]].
+
+@normal | d | 24 | Def 55, Prop 110 · LADR 7.20 · p. 181 | Normal operator
+$TT^*=T^*T$, equivalently $\|Tv\|=\|T^*v\|$ for all $v$. Includes [[self-adjoint]], skew-adjoint and [[isometry]] operators. $T$ and $T^*$ share null spaces and eigenvectors (Prop 111). Normal operators are [[diag-minpoly|diagonalizable]] (Prop 112), and over $\mathbb C$ orthogonally so ([[complex-spectral]]).
+
+@complex-spectral | t | 25 | Prop 113 · LADR 7.31 · p. 185 | Complex spectral theorem
+On a complex inner-product space, $T$ is [[normal]] iff it has an [[orthonormal]] basis of eigenvectors. Over $\mathbb C$ normality, not self-adjointness, is the right condition: the [[rotation]] is normal. Extends the [[spectral-theorem]]; real version: [[real-normal]].
+
+@positive | d | 26 | Def 56, Prop 114–116 · LADR 7.38 · p. 186 | Positive operators and square roots
+A [[self-adjoint]] $T$ with $\langle Tv,v\rangle\ge0$ ([[psd]]). Equivalently: eigenvalues $\ge0$; $T=R^2$ with $R$ positive; $T=S^*S$. The positive square root $\sqrt T$ is unique ([[spectral-theorem]]: take $\sqrt{\lambda_j}$ on each eigenvector). [[orthogonal-projection]]s are positive. Without positivity, square roots are many (Example 85).
+
+@isometry | d | 26 | Def 57, Prop 118–120 · LADR 7.44, 7.49 · p. 189 | Isometry
+$\|Sv\|=\|v\|$ for all $v$. Equivalent: $\langle Su,Sv\rangle=\langle u,v\rangle$; $S^*S=I$ ([[adjoint]]); $S$ sends [[orthonormal]] bases to orthonormal lists. On a complex space, an operator is an isometry iff it is [[normal]] with all eigenvalues of modulus $1$ (unitary).
+
+@polar | t | 27 | Prop 121 · LADR 7.93 · p. 192 | Polar decomposition
+Every operator is $T=S\sqrt{T^*T}$ with $S$ an [[isometry]] and $\sqrt{T^*T}$ [[positive]]: a stretch along orthogonal axes, then a rigid motion. Generalizes $\lambda=e^{i\theta}|\lambda|$ for [[complex-numbers]] (Example 86). Equivalent to the [[svd]].
+
+@complexification | d | 28 | Def 59, 60, Prop 126–129 · LADR 1B.8 · p. 201 | Complexification
+$V_{\mathbb C}=V\times V$, written $u+iv$, with $(a+bi)(u+iv)=(au-bv)+i(av+bu)$. A real basis of $V$ is a complex basis of $V_{\mathbb C}$; $T_{\mathbb C}(u+iv)=Tu+iTv$ has the same matrix and [[minimal-polynomial]]. Real eigenvalues of $T$ are the real eigenvalues of $T_{\mathbb C}$. Lets complex tools ([[eigen-exists]]) reach real operators; compare [[c2-over-r]].
+
+@real-normal | t | 29 | Prop 135, 136 · p. 208 | Real normal operators
+A real operator is [[normal]] iff it has an [[orthonormal]] basis in which its matrix is block diagonal with $1\times1$ blocks and $2\times2$ blocks $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$, $b>0$. Real isometries: rotations and reflections in orthogonal planes. Proof via [[complexification]] and [[complex-spectral]].
+
+@alternating-forms | t | 30 | Prop 137, 138 · LADR 9.30, 9.37 · p. 212 | Top-degree alternating forms
+An alternating $n$-linear form changes sign when two arguments are swapped and vanishes on repeated arguments. If $\dim V=n$, they form a 1-dimensional space $\operatorname{Alt}_n(V)$: each is fixed by its value on a basis. Example 88: $a_1b_2-a_2b_1$ on $\mathbb R^2$, signed area. Defines the [[determinant]].
+
+@determinant | d | 30 | Def 62 · LADR 9.41 · p. 214 | Determinant
+Since $\operatorname{Alt}_n(V)$ is 1-dimensional ([[alternating-forms]]), $T$ acts on it by a scalar:
+$$\omega(Tv_1,\dots,Tv_n)=\det(T)\,\omega(v_1,\dots,v_n).$$
+The factor by which $T$ scales signed volume. Basis-free by design; agrees with the matrix determinant (Prop 140, [[leibniz]]).
+
+See [[det-multiplicative]], [[det-eigen]], [[det-singular]].
+
+@det-multiplicative | t | 30 | Prop 139, Cor 3 · LADR 9.49 · p. 214 | det(ST) = det S · det T
+Scaling volume by $T$ then by $S$ scales by the product ([[determinant]]). Hence $T$ is invertible iff $\det T\ne0$ ([[isomorphism]]), and $\det T^{-1}=(\det T)^{-1}$.
+
+@leibniz | t | 30 | Prop 141, 142 · LADR 9.46 · p. 216 | Leibniz formula
+$$\det A=\sum_{\sigma\in S_n}\operatorname{sgn}(\sigma)\,a_{\sigma(1),1}\cdots a_{\sigma(n),n}.$$
+Expand $\omega(Ae_1,\dots,Ae_n)$ by multilinearity; terms with a repeated basis vector vanish ([[alternating-forms]]). For an [[upper-triangular]] matrix only the identity permutation survives: $\det A=a_{11}\cdots a_{nn}$.
+
+@det-eigen | t | 30 | Prop 143 · LADR 9.55 · p. 217 | Determinant = product of eigenvalues
+Over $\mathbb C$, $\det T=\lambda_1\cdots\lambda_n$ with [[algebraic-multiplicity]]: use an [[upper-triangular]] basis ([[schur]], [[leibniz]]). Also $\det(xI-T)$ is the [[cayley-hamilton|characteristic polynomial]]. The product twin of [[trace-eigen]].
+
+@det-singular | t | 30 | Prop 144 · §30.5 · p. 219 | |det T| = product of singular values
+$|\det T|=s_1\cdots s_n$: in the [[svd]], $T$ is an [[isometry]] (volume-preserving, $|\det|=1$) times a stretch by the [[singular-values]]. Example 90: $\operatorname{diag}(-2,3)$ has singular values $2,3$ and scales areas by $6$, reversing orientation.
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const CH={1:'Sets and fields',2:'Vector spaces',3:'Independence and span',4:'Dimension',5:'Linear maps',6:'Matrices',7:'Isomorphisms',8:'Products and quotients',9:'Isomorphism theorems',10:'Dual space',11:'Eigenvectors',12:'Diagonalizability',13:'Minimal polynomial',14:'Generalized eigenvectors',15:'Jordan normal form',16:'Trace',17:'Inner products',18:'Cauchy–Schwarz',19:'Orthonormal bases',20:'Projections',21:'Adjoints',22:'Spectral theorem',23:'Singular values',24:'Normal operators',25:'Complex spectral theorem',26:'Positive operators and isometries',27:'Polar decomposition',28:'Complexification',29:'Real normal operators',30:'Determinants'};
+const TN={d:'Definition',t:'Theorem',e:'Example'};
+const AL={fta:'fundamental theorem of algebra',psd:'positive semidefinite',fn:'Fⁿ','null-range':'null space and range','rank-nullity':'rank–nullity','gs-example':'a worked example','non-diag':'a non-diagonalizable example','diag-field':'dependence on the field','diag-minpoly':'the minimal-polynomial test','minpoly-divides':'divisibility','minpoly-roots':'roots of the minimal polynomial','distinct-eigen-indep':'independence of eigenvectors','distinct-diag':'distinct eigenvalues','eigen-exists':'existence of eigenvectors','real-eigenvalue':'existence of a real eigenvalue','sa-real-eigen':'real eigenvalues','gram-schmidt':'Gram–Schmidt','cauchy-schwarz':'Cauchy–Schwarz','jordan-von-neumann':'the parallelogram law',svd:'SVD','svd-example':'a worked example',schur:'triangularization','cayley-hamilton':'Cayley–Hamilton','first-iso':'first isomorphism theorem','second-iso':'second isomorphism theorem','third-iso':'third isomorphism theorem','quotient-dim':'dimension of a quotient','dim-sum-formula':'dimension formula','dim-direct-sum':'dimensions of direct sums','dim-subspace':'dimension of a subspace','right-length':'lists of the right length','reduce-to-basis':'reduction to a basis','extend-to-basis':'extension to a basis','map-from-basis':'maps defined on a basis','injective-iff-null':'injectivity test','equal-dim':'the equal-dimension principle','iso-iff-bijective':'bijectivity','iso-iff-dim':'classification by dimension','one-sided-inverse':'one-sided inverses','infinite-dim-failure':'infinite-dimensional counterexamples','c2-over-r':'ℂ² over ℝ','no-three-in-f2':'the F² example','polynomial-basis':'infinite bases','null-range-dual':'null space and range of the dual','rank-dual':'rank of the dual','transpose-product':'(AB)ᵀ = BᵀAᵀ','row-col-rank':'row rank = column rank','stochastic-eigen':'eigenvalues of stochastic matrices','gen-decomposition':'generalized eigenspace decomposition','jordan-form':'Jordan form','jordan-count':'block counting','jordan-example':'a worked example','trace-cyclic':'tr(AB) = tr(BA)','trace-eigen':'trace = sum of eigenvalues','orth-complement':'orthogonal complement','orthonormal-expansion':'orthonormal expansion','projection-formula':'projection formula','poly-approx':'polynomial approximation','invariant-complement':'invariant complements','symmetric-example':'a symmetric example','operator-norm':'operator norm','low-rank':'low-rank approximation','complex-spectral':'complex spectral theorem','real-normal':'real normal operators','det-multiplicative':'multiplicativity','det-eigen':'determinant = product of eigenvalues','det-singular':'singular values and volume','alternating-forms':'alternating forms','adjoint-matrix':'matrix of the adjoint','adjoint-null':'null space of the adjoint',riesz:'Riesz representation',idempotent:'projectors','best-approximation':'best approximation',markov:'Markov',pagerank:'PageRank',legendre:'Legendre basis',polar:'polar decomposition',leibniz:'Leibniz formula',commutator:'commutators',function:'injective and surjective',induction:'induction','complex-numbers':'complex numbers',interpolation:'interpolation',sines:'sines'};
+const lab=k=>AL[k]||k.replace(/-/g,' ');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// parse notes
+const nodes=[],byId={};
+for(const blk of document.getElementById('data').textContent.split(/\n@/)){
+  const b=blk.replace(/^\s*@?/,'');if(!b.trim())continue;
+  const nl=b.indexOf('\n');const [id,t,ch,ref,title]=b.slice(0,nl).split('|').map(s=>s.trim());
+  const n={id,t,ch:+ch,ref,title,body:b.slice(nl+1).trim(),out:new Set(),inn:new Set()};
+  nodes.push(n);byId[id]=n;
+}
+const links=[];
+for(const n of nodes){
+  for(const m of n.body.matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)){
+    const k=m[1];if(!byId[k]){console.warn('missing link',n.id,'→',k);continue}
+    if(k===n.id||n.out.has(k))continue;
+    n.out.add(k);byId[k].inn.add(n.id);links.push({source:n.id,target:k});
+  }
+}
+for(const n of nodes)n.deg=n.out.size+n.inn.size;
+
+// render markdown-lite with math and wikilinks
+const km=(s,d)=>{try{return katex.renderToString(s,{displayMode:d,throwOnError:false})}catch(e){return esc(s)}};
+function inline(s){
+  return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,k,l)=>{
+    const t=byId[k];if(!t)return esc(l||k);
+    return `<a class="wl ${t.t}" data-go="${k}" href="#${k}" title="${esc(t.title)}">${l||lab(k)}</a>`});
+}
+function render(src){
+  const parts=src.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g);let h='';
+  for(const p of parts){
+    if(p.startsWith('$$'))h+=km(p.slice(2,-2),true);
+    else if(p.startsWith('$')&&p.length>1)h+=km(p.slice(1,-1),false);
+    else h+=inline(p);
+  }
+  return h.split(/\n\s*\n/).map(x=>`<p>${x.replace(/\n/g,' ')}</p>`).join('');
+}
+
+// graph
+const svg=d3.select('#g'),root=svg.append('g');
+const r=n=>3.5+Math.sqrt(n.deg)*1.9;
+const W=()=>innerWidth,H=()=>innerHeight;
+const lk=root.append('g').selectAll('line').data(links).join('line').attr('class','lk');
+const nd=root.append('g').selectAll('g').data(nodes).join('g').attr('class',d=>'nd '+d.t+(d.deg>=9?' lab':''));
+nd.append('circle').attr('r',r).style('fill',d=>`var(--${d.t})`);
+nd.append('text').text(d=>d.title).attr('dy',d=>-r(d)-5).attr('text-anchor','middle');
+const spread=()=>Math.min(W()*1.3,1500);
+const sim=d3.forceSimulation(nodes)
+ .force('link',d3.forceLink(links).id(d=>d.id).distance(46).strength(.35))
+ .force('charge',d3.forceManyBody().strength(-120).distanceMax(420))
+ .force('x',d3.forceX(d=>(d.ch-15.5)/29*spread()).strength(.06))
+ .force('y',d3.forceY(0).strength(.05))
+ .force('col',d3.forceCollide(d=>r(d)+3))
+ .on('tick',()=>{
+   lk.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+   nd.attr('transform',d=>`translate(${d.x},${d.y})`);
+ });
+const zoom=d3.zoom().scaleExtent([.25,5]).on('zoom',e=>{root.attr('transform',e.transform);svg.classed('zoomed',e.transform.k>1.6);nd.classed('lab',d=>d.deg>=9||e.transform.k>1.6)});
+svg.call(zoom).on('dblclick.zoom',null);
+const fit=()=>{const k=Math.min(W()/ (spread()+200),1.1);svg.call(zoom.transform,d3.zoomIdentity.translate(W()/2,H()/2).scale(Math.max(k,.35)))};
+fit();
+nd.call(d3.drag()
+ .on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y})
+ .on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y})
+ .on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+
+let sel=null;
+function focus(id){
+  const n=id&&byId[id];svg.classed('dim',!!n);
+  nd.classed('on',d=>n&&(d===n||n.out.has(d.id)||n.inn.has(d.id)));
+  lk.classed('on',d=>n&&(d.source===n||d.target===n));
+}
+nd.on('mouseenter',(e,d)=>focus(d.id)).on('mouseleave',()=>focus(sel)).on('click',(e,d)=>{e.stopPropagation();go(d.id)});
+svg.on('click',()=>{if(sel)go(null)});
+
+// note panel
+const aside=document.getElementById('note'),nb=document.getElementById('nb');
+const item=id=>{const t=byId[id];return `<li><span class="dot ${t.t}"></span><a data-go="${t.id}" href="#${t.id}">${esc(t.title)}</a><small>Ch ${t.ch}</small></li>`};
+const sortCh=a=>[...a].sort((x,y)=>byId[x].ch-byId[y].ch);
+function show(n){
+  nb.innerHTML=`<div class="tag"><span class="dot ${n.t}"></span>${TN[n.t]} · Chapter ${n.ch}, ${esc(CH[n.ch]||'')}</div>
+  <h2>${esc(n.title)}</h2><p class="ref">${esc(n.ref)}</p><div class="bd">${render(n.body)}</div>
+  <div class="bl">${n.out.size?`<h3>Links to · ${n.out.size}</h3><ul>${sortCh(n.out).map(item).join('')}</ul>`:''}
+  ${n.inn.size?`<h3>Linked from · ${n.inn.size}</h3><ul>${sortCh(n.inn).map(item).join('')}</ul>`:'<h3>No backlinks yet</h3>'}
+  <p class="foot">Numbering and pages follow the Fall 2026 lecture notes (revised 4 December 2026).</p></div>`;
+  aside.scrollTop=0;
+}
+function go(id,fromHash){
+  const n=id&&byId[id];sel=n?id:null;
+  if(!fromHash){if(n)history.replaceState(null,'','#'+id);else history.replaceState(null,'',location.pathname+location.search)}
+  nd.classed('sel',d=>d===n);nd.filter(d=>d===n).raise();focus(sel);
+  if(!n){aside.classList.remove('open');return}
+  show(n);aside.classList.add('open');
+  const t=d3.zoomTransform(svg.node()),k=Math.max(t.k,1.1);
+  const px=innerWidth>600?(W()-440)/2:W()/2,py=innerWidth>600?H()/2:H()*.18;
+  const mv=()=>svg.transition().duration(matchMedia('(prefers-reduced-motion:reduce)').matches?0:600).call(zoom.transform,d3.zoomIdentity.translate(px-n.x*k,py-n.y*k).scale(k));
+  if(n.x==null)setTimeout(mv,300);else mv();
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();e.stopPropagation();go(a.dataset.go);res.classList.remove('show')}});
+document.getElementById('close').onclick=()=>go(null);
+addEventListener('hashchange',()=>go(decodeURIComponent(location.hash.slice(1))||null,true));
+
+// filters
+const shown={d:true,t:true,e:true};
+const leg=document.getElementById('legend');
+leg.innerHTML=['d','t','e'].map(k=>`<button aria-pressed="true" data-k="${k}"><span class="dot ${k}"></span>${TN[k]}s <span class="n">${nodes.filter(n=>n.t===k).length}</span></button>`).join('');
+leg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;shown[k]=!shown[k];b.setAttribute('aria-pressed',shown[k]);
+  nd.classed('off',d=>!shown[d.t]);lk.style('display',d=>shown[d.source.t]&&shown[d.target.t]?null:'none')};
+
+// search
+const q=document.getElementById('q'),res=document.getElementById('res');let hits=[],ai=0;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function search(){
+  const s=norm(q.value.trim());if(!s){res.classList.remove('show');return}
+  hits=nodes.map(n=>{const ti=norm(n.title),i=ti.indexOf(s);const sc=i===0?0:i>0?1:norm(n.body).includes(s)||norm(n.ref).includes(s)?2:9;return[sc,n]}).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].ch-b[1].ch).slice(0,12).map(x=>x[1]);
+  ai=0;res.innerHTML=hits.length?hits.map((n,i)=>`<li data-go="${n.id}" class="${i?'':'act'}" role="option"><span class="dot ${n.t}"></span>${esc(n.title)}<small>Ch ${n.ch}</small></li>`).join(''):'<li>No notes match</li>';
+  res.classList.add('show');
+}
+q.addEventListener('input',search);
+q.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ai=(ai+(e.key==='ArrowDown'?1:-1)+hits.length)%Math.max(hits.length,1);[...res.children].forEach((li,i)=>li.classList.toggle('act',i===ai))}
+  if(e.key==='Enter'&&hits[ai]){go(hits[ai].id);res.classList.remove('show');q.blur()}
+  if(e.key==='Escape'){q.value='';res.classList.remove('show');q.blur()}
+});
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}else if(e.key==='Escape'&&document.activeElement!==q)go(null)});
+addEventListener('resize',()=>{if(!sel)fit()});
+
+if(location.hash.length>1)setTimeout(()=>go(decodeURIComponent(location.hash.slice(1)),true),50);
+}
+</script>
+</body>
+</html>

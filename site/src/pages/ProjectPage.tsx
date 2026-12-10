@@ -404,6 +404,30 @@ function DigitalPair({ n1, n2 }: { n1: string; n2: string }) {
   );
 }
 
+/** Math 110 notes as a graph: not a project, kept here for reference. */
+function Garden({ n }: Sec) {
+  const L = 77;
+  return (
+    <Canvas id="garden" size={[1971, 1290]} mobileSize={[900, 1220]} className="pp" aria-labelledby="pp-garden">
+      <Text as="h2" id="pp-garden" box={[L, 100, 880]} mobile={[48, 90, 800]} variant="section" color="moonshine" nowrap className="reveal">
+        {n} | math 110 garden
+      </Text>
+      <Line src={line1} box={[L, 170, 620]} mobile={[48, 160, 700]} />
+      <ProjectPreview href={links.math110} src={links.math110} title="math 110 garden" box={[L, 215, 880, 700]} mobile={[48, 470, 804, 600]} />
+      <Text box={[L, 945, 880]} mobile={[48, 190, 800]} variant="caption" color="white" nowrap className="pp-meta-l reveal">
+        study notes, for reference | fall 2026
+      </Text>
+      <Text box={[L, 995, 880]} mobile={[48, 240, 800]} variant="body" color="white" className="pp-desc reveal">
+        not a project, just my notes: the key definitions, theorems and examples of abstract linear algebra as a digital
+        garden, linked like an obsidian graph.
+      </Text>
+      <Text as="a" href={links.math110} box={[L, 1180, 500]} mobile={[48, 1100, 600]} variant="mono" color="moonshine" nowrap className="pp-portal reveal">
+        → open the garden
+      </Text>
+    </Canvas>
+  );
+}
+
 function PageFoot() {
   return (
     <Canvas as="footer" size={[1971, 460]} mobileSize={[900, 580]} origin={[10640, 9540]} className="pp pp-footer" aria-label="Contact">
@@ -425,6 +449,7 @@ const MEDIUM = {
   atlas: { title: 'ATLAS', medium: 'painting & digital installation · 2026' },
   exhibition: { title: 'graduation exhibition', medium: 'multi-media exhibition' },
   rebrand: { title: 'club rebrand', medium: 'visual design · 2025' },
+  garden: { title: 'math 110 garden', medium: 'study notes · for reference' },
 };
 const item = (id: keyof typeof MEDIUM): IndexItem => ({ id, ...MEDIUM[id] });
 
@@ -436,11 +461,12 @@ export default function ProjectPage() {
     <div className="page page--project">
       <HomeMark />
       <main>
-        <PageHead items={[item('cityclub'), item('tango'), item('atlas'), item('exhibition'), item('rebrand')]} />
+        <PageHead items={[item('cityclub'), item('tango'), item('atlas'), item('exhibition'), item('rebrand'), item('garden')]} />
         <DigitalPair n1="01" n2="02" />
         <Atlas n="03" />
         <Exhibition n="04" />
         <Rebrand n="05" />
+        <Garden n="06" />
       </main>
       <PageFoot />
     </div>
