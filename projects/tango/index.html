@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>if tango was an architecture, you and i</title>
-<script>/* ?preview: the live thumbnail embedded on the portfolio's Project Page. */
-if(/[?&]preview\b/.test(location.search)){document.documentElement.dataset.theme='light';document.documentElement.classList.add('preview')}</script>
+<script>/* ?preview: the live thumbnail embedded on the portfolio's Project Page; ?preview&dark: the dark version behind the homepage arcade. */
+if(/[?&]preview\b/.test(location.search)){document.documentElement.dataset.theme=/[?&]dark\b/.test(location.search)?'dark':'light';document.documentElement.classList.add('preview')}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">

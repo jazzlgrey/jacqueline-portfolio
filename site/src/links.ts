@@ -7,6 +7,7 @@ export const links = {
   atlas: '/projects/atlas.html',
   tango: '/projects/tango/',
   cityClub: '/projects/city-club/',
+  exhibition: '/projects.html#exhibition',
   email: 'mailto:itsjacquelinehere@gmail.com',
   phone: 'tel:+15106102682',
   instagram: 'https://www.instagram.com/perlgray/',

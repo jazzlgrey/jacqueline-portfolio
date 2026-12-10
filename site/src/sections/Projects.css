@@ -3,9 +3,9 @@
   --pw: 1996;
 }
 
-/* The Matin & Vesper title is one heading whose three words are placed
+/* The exhibition title is one heading whose two words are placed
    individually; the wrapper itself is positioned at the frame origin. */
-.projects__matin-vesper {
+.projects__centre-title {
   position: absolute;
   inset: 0;
   margin: 0;
@@ -14,4 +14,204 @@
 
 .projects a {
   pointer-events: auto;
+}
+
+.bay-desc {
+  white-space: normal;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Titles are links too, but the bay already answers the hover. */
+.projects h3 a:hover {
+  color: inherit;
+}
+
+.projects__centre-title a:hover {
+  color: var(--color-ice);
+}
+
+/* ------------------------------------------------------------ live windows
+   A live page behind the arcade, laid out --frame px wide and scaled to its
+   box. It never takes the pointer: the bay's link does. */
+.live-window {
+  background: var(--color-midnight);
+}
+
+.live-window__fit {
+  width: 100%;
+  height: 100%;
+}
+
+.live-window iframe {
+  display: block;
+  width: var(--frame);
+  height: calc(100% / var(--s, 1) + var(--off, 0px));
+  border: 0;
+  transform: scale(var(--s, 1)) translateY(calc(-1 * var(--off, 0px)));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------- bays as links
+   The whole bay is one link. On hover its art brightens and its "→ open"
+   link turns lime and steps forward; the title stays as it is. */
+.bay-hit::after {
+  display: none;
+}
+
+.bay-art-1,
+.bay-art-2,
+.bay-art-3,
+.bay-art-4 {
+  transition: filter 0.5s ease;
+}
+
+.bay-open {
+  transition:
+    color 0.2s ease,
+    translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.projects__frame:has(.bay-1:hover) .bay-art-1,
+.projects__frame:has(.bay-2:hover) .bay-art-2,
+.projects__frame:has(.bay-3:hover) .bay-art-3,
+.projects__frame:has(.bay-4:hover) .bay-art-4 {
+  filter: brightness(1.25) saturate(1.2);
+}
+
+.projects__frame:has(.bay-1:hover) .bay-open.bay-1,
+.projects__frame:has(.bay-2:hover) .bay-open.bay-2,
+.projects__frame:has(.bay-3:hover) .bay-open.bay-3,
+.projects__frame:has(.bay-4:hover) .bay-open.bay-4 {
+  color: var(--color-lime);
+}
+
+.projects__frame:has(.bay-1:hover) .bay-open.bay-1,
+.projects__frame:has(.bay-2:hover) .bay-open.bay-2,
+.projects__frame:has(.bay-3:hover) .bay-open.bay-3,
+.projects__frame:has(.bay-4:hover) .bay-open.bay-4 {
+  translate: calc(10 * var(--u)) 0;
+}
+
+/* The way out, and the shortcut at the top. */
+.projects__more {
+  --fs: 40;
+}
+
+.projects__more::after,
+.projects__all::after,
+.bay-open::after {
+  inset: -12px -8px;
+}
+
+/* ------------------------------------------------------------ scroll guide
+   Four small arches at the right edge while the arcade is on screen. */
+.arcade-guide {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.arcade-guide--shown {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.arcade-guide__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.arcade-guide__item::after {
+  display: none;
+}
+
+.arcade-guide__arch {
+  width: 14px;
+  height: 20px;
+  border: 1.5px solid var(--color-ice);
+  border-bottom-width: 0;
+  border-radius: 7px 7px 0 0;
+  transition: background 0.3s ease;
+}
+
+.arcade-guide__item[aria-current='true'] .arcade-guide__arch {
+  background: var(--color-ice);
+}
+
+.arcade-guide__label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-frost);
+  white-space: nowrap;
+  padding: 3px 8px;
+  background: rgb(3 11 28 / 0.85);
+  opacity: 0;
+  translate: 6px 0;
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s ease;
+}
+
+.arcade-guide__item:hover .arcade-guide__label,
+.arcade-guide__item:focus-visible .arcade-guide__label {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.arcade-guide__item:hover .arcade-guide__arch {
+  border-color: var(--color-lime);
+}
+
+@media (max-width: 767px) {
+  /* Phones: titles and links only; the guide would cover the arcade. */
+  .bay-desc,
+  .arcade-guide {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bay-open,
+  .arcade-guide,
+  .arcade-guide__label {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------- type scale
+   Quieter than the site defaults, so the arcade carries the section. */
+.projects__frame .type--heading {
+  --fs: 46;
+  --fs-min: 18px;
+}
+
+.projects__frame .bay-desc {
+  --fs: 24;
+}
+
+.projects__frame .bay-open {
+  --fs: 22;
+  --fs-min: 12px;
+  letter-spacing: 0.02em;
+}
+
+.projects__frame .type--note {
+  --fs: 17;
+}
+
+.projects__frame .projects__more {
+  --fs: 26;
 }
