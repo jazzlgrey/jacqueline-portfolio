@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two graphs of one building: an explorer</title>
+<link rel="stylesheet" href="theme.css">
+<script src="embed.js"></script>
+<style>
+/* Prototype B: a graph explorer. The same 18 nodes carry two edge sets, walking
+   and seeing; the diagram can fold onto Morgan's plan, and any two rooms can be
+   compared by foot and by eye. */
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}
+.top{padding:18px max(3vw,16px);position:relative;z-index:3}
+header{padding:18px max(3vw,16px) 8px;max-width:1100px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.2vw,46px);line-height:1.05;margin:0 0 8px}
+header p{margin:0;color:var(--muted);max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:14px 28px;padding:16px max(3vw,16px);align-items:flex-end}
+.grp{display:flex;flex-direction:column;gap:5px}.grp>span{font-family:var(--mono);text-transform:lowercase;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.seg{display:flex;border:1px solid var(--ink)}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--ink);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--frost);color:var(--midnight)}
+button:focus-visible,select:focus-visible,.node:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+select{font:inherit;font-size:14px;min-height:40px;padding:0 8px;background:var(--card);color:var(--ink);border:1px solid var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:0 max(3vw,16px) 40px;align-items:start}
+.fig{background:#050f24!important;width:min(100%,calc((100svh - 60px)*1.216));margin:0 auto;position:relative;background:var(--card);border:1px solid var(--rule);aspect-ratio:1240/1020}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.plan{opacity:0;transition:opacity .8s}
+.onplan .plan{opacity:.55}
+.e{fill:none;stroke-width:2.4;vector-effect:non-scaling-stroke;transition:opacity .4s}
+.e.hide{opacity:0}
+.e.fade{opacity:.12}
+.e.hot{stroke-width:5}
+.walkE{stroke:var(--go)}
+.seeE{stroke:var(--see);stroke-dasharray:7 5}
+.seeE.window{stroke-dasharray:3 4}
+.seeE.open{stroke-dasharray:none;stroke-opacity:.75}
+.seeE.clere{stroke:var(--gold);stroke-dasharray:1 6;stroke-linecap:round;stroke-width:3.4}
+.shared{stroke:var(--frost);stroke-dasharray:none}
+.cmpmode .seeE:not(.clere){stroke-dasharray:9 6;stroke-opacity:1}
+.node{cursor:pointer}
+.node circle{stroke:var(--midnight);stroke-width:1.5;vector-effect:non-scaling-stroke;transition:opacity .3s}
+.node text{font:400 24px var(--mono);fill:var(--midnight);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node .nm{font-family:var(--sans);font-size:21px;fill:var(--frost);paint-order:stroke;stroke:var(--midnight);stroke-width:6px;opacity:0;transition:opacity .3s}
+.onplan .node .nm,.node.sel .nm,.node.nb .nm{opacity:1}
+.node.sel circle{stroke-width:4}
+.node.fade{opacity:.3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);padding:10px 2px}
+.legend i{display:inline-block;width:28px;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+aside{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--rule);padding:16px 18px}
+.card h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 2px;line-height:1.1}
+.card h3{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.m{display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.m .t{height:8px;background:rgba(232,236,245,.1);position:relative}
+.m .t b{position:absolute;inset:0 auto 0 0;background:var(--moonshine)}
+.m .v{text-align:right;font-variant-numeric:tabular-nums}
+.nbs{font-size:13px;margin:12px 0 0;display:grid;grid-template-columns:110px 1fr;gap:4px 8px}
+.nbs dt{color:var(--muted)}.nbs dd{margin:0}
+.chip{display:inline-block;border:1px solid currentColor;padding:0 6px;margin:0 4px 4px 0;font-size:12px;cursor:pointer;background:none;font-family:inherit}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.cmp div{border-top:2px solid;padding-top:4px}
+.cmp b{font-family:var(--serif);font-weight:400;font-size:36px;display:block;line-height:1.1}
+.cmp span{font-size:12px;color:var(--muted)}
+.path{font-size:13px;color:var(--muted);margin:2px 0}
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.note{font-size:12.5px;color:var(--muted);padding:0 max(3vw,16px) 40px;max-width:90ch}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="top"><a class="logo" href="/">perlgray</a><span class="tag">prototype b · graph explorer</span><nav><a href="/projects.html">projects</a><a href="https://perlgray.substack.com/">writings</a><a href="/booklog.html">library</a></nav></nav>
+<header class="hide-embed">
+  <h1>Two graphs of one building</h1>
+  <p>Eighteen rooms on the first floor of Julia Morgan's Berkeley City Club (1929–30), joined twice: once by the doorways you can walk through, once by the views you can see through. Pick a room, or two, to see where the graphs agree and where they part.</p>
+</header>
+
+<div class="bar">
+  <div class="grp"><span>EDGES</span><div class="seg" id="mode">
+    <button data-v="walk" aria-pressed="false">Going</button><button data-v="see" aria-pressed="false">Seeing</button><button data-v="both" aria-pressed="true">Compare</button></div></div>
+  <div class="grp"><span>LAYOUT</span><div class="seg" id="layout">
+    <button data-v="graph" aria-pressed="true">Diagram</button><button data-v="plan" aria-pressed="false">On Morgan's plan</button></div></div>
+  <div class="grp"><span>COLOUR NODES BY</span><select id="colour">
+    <option value="depth">depth from the Vestibule</option><option value="control">control value</option><option value="mean">mean depth (remoteness)</option><option value="gap">walk–see mismatch</option></select></div>
+</div>
+
+<main>
+  <div>
+    <div class="fig cmpmode" id="fig"><svg id="svg" viewBox="430 110 1240 1020" role="img" aria-label="Network of the 18 modelled rooms; select a room to read its measures">
+      <image class="plan" href="img/plan.jpg" width="2048" height="1306"/>
+      <g id="edges"></g><g id="nodes"></g>
+    </svg></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside>
+    <div class="card" id="room"></div>
+    <div class="card">
+      <h3>From one room to another</h3>
+      <div class="pick"><select id="from" aria-label="From"></select><span>→</span><select id="to" aria-label="To"></select></div>
+      <div class="cmp"><div style="border-color:var(--go)"><b id="nGo">5</b><span>doorways on foot</span></div><div style="border-color:var(--see)"><b id="nSee">1</b><span>views by eye</span></div></div>
+      <p class="path" id="pGo"></p><p class="path" id="pSee"></p>
+    </div>
+  </aside>
+</main>
+<p class="note hide-embed">From Jacqueline Song, "Two Graphs of One Building: Space Syntax and Sequential Experience of the Berkeley City Club", HISTART 192G, UC Berkeley, December 2026, Tables 1–2 and Figs 1.1–1.2. Unweighted, undirected graphs; depth is counted in thresholds, not feet. Clerestories pass light, air and sound and are counted as visual links in the paper; by-eye routes here skip them. Room positions on the plan are approximate.</p>
+
+<script src="data.js"></script>
+<script>
+const D = BCC, R = D.rooms, NS = "http://www.w3.org/2000/svg", ids = Object.keys(R);
+const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const key = (a, b) => [a, b].sort().join("-");
+/* fit the schematic layout into the plan's frame so one viewBox serves both */
+const s = 1.62, ox = 430 + 620 - 452 * s, oy = 110 + 510 - 445 * s;
+const pos = { graph: id => [ox + R[id].gx * s, oy + R[id].gy * s], plan: id => [R[id].x, R[id].y] };
+const walkSet = new Set(D.walk.map(e => key(...e))), seeMap = new Map(D.see.map(e => [key(e[0], e[1]), e[2]]));
+const edges = [];
+for (const [a, b] of D.walk) edges.push({ a, b, set: "walk", shared: seeMap.has(key(a, b)) });
+for (const [a, b, k] of D.see) edges.push({ a, b, set: "see", kind: k, shared: walkSet.has(key(a, b)) });
+for (const e of edges) e.el = document.getElementById("edges").appendChild(el("line", { class: `e ${e.set}E ${e.kind || ""}` }));
+const nodeEls = {};
+for (const id of ids) {
+  const g = el("g", { class: "node", tabindex: 0, role: "button", "aria-label": R[id].name });
+  g.append(el("circle", { r: 30 }));
+  const t = el("text", {}); t.textContent = id === "ROOT" ? "V" : id; g.append(t);
+  const n = el("text", { class: "nm", y: 48 }); n.textContent = R[id].name; g.append(n);
+  g.addEventListener("click", () => select(id));
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(id); } });
+  nodeEls[id] = document.getElementById("nodes").appendChild(g);
+}
+
+let mode = "both", layout = "graph", colour = "depth", sel = "PLS", from = "PLS", to = "PL", cur = {};
+ids.forEach(id => cur[id] = pos.graph(id));
+
+function draw() {
+  for (const id of ids) nodeEls[id].setAttribute("transform", `translate(${cur[id][0]} ${cur[id][1]})`);
+  for (const e of edges) { const [x1, y1] = cur[e.a], [x2, y2] = cur[e.b]; e.el.setAttribute("x1", x1); e.el.setAttribute("y1", y1); e.el.setAttribute("x2", x2); e.el.setAttribute("y2", y2); }
+}
+function morph(to) {
+  const from = { ...cur }, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 900;
+  const f = now => { const p = Math.min(1, (now - t0) / dur), k = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    ids.forEach(id => { const a = from[id], b = pos[to](id); cur[id] = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; });
+    draw(); if (p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+
+const scales = {
+  depth: id => D.depthColor[R[id].depth],
+  control: id => ramp(R[id].control / 4.67, "#16284a", "#f07a96"),
+  mean: id => ramp((R[id].mean - 1.71) / (3.59 - 1.71), "#16284a", "#fff8bd"),
+  gap: id => { const n = gap(id).vo.length + gap(id).po.length; return ramp(n / 3, "#16284a", "#aedbff"); }
+};
+function lum(c) { const v = c.startsWith("#") ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+/g).map(Number); return .3 * v[0] + .59 * v[1] + .11 * v[2]; }
+function ramp(t, a, b) { t = Math.max(0, Math.min(1, t)); const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const A = h(a), B = h(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t))})`; }
+function gap(id) {
+  const w = new Set(D.neighbors(D.walk, id)), v = new Set(D.neighbors(D.see.map(e => [e[0], e[1]]), id));
+  return { sh: [...w].filter(x => v.has(x)), vo: [...v].filter(x => !w.has(x)), po: [...w].filter(x => !v.has(x)) };
+}
+
+function paint() {
+  const pGo = D.path(D.walk, from, to), pSee = D.path(D.seeEdges, from, to);
+  const hot = new Set();
+  const addPath = (p, set) => p && p.slice(1).forEach((n, i) => hot.add(set + key(p[i], n)));
+  addPath(pGo, "walk"); addPath(pSee, "see");
+  const nb = new Set([...D.neighbors(D.walk, sel), ...D.neighbors(D.see.map(e => [e[0], e[1]]), sel)]);
+  for (const e of edges) {
+    const show = mode === "both" ? !(e.set === "see" && e.shared) : e.set === mode;
+    e.el.classList.toggle("hide", !show);
+    e.el.classList.toggle("shared", mode === "both" && e.shared);
+    const isHot = hot.has(e.set + key(e.a, e.b)) || (mode === "both" && e.shared && hot.has("see" + key(e.a, e.b)));
+    e.el.classList.toggle("hot", isHot);
+    e.el.classList.toggle("fade", !isHot && !(e.a === sel || e.b === sel));
+  }
+  const onPath = new Set([...(pGo || []), ...(pSee || [])]);
+  for (const id of ids) {
+    nodeEls[id].querySelector("circle").setAttribute("fill", scales[colour](id));
+    nodeEls[id].querySelector("text").setAttribute("fill", lum(scales[colour](id)) < 140 ? "#e8ecf5" : "#030b1c");
+    nodeEls[id].classList.toggle("sel", id === sel);
+    nodeEls[id].classList.toggle("nb", nb.has(id) || onPath.has(id));
+    nodeEls[id].classList.toggle("fade", !(id === sel || nb.has(id) || onPath.has(id)));
+  }
+  legend(); roomCard();
+  document.getElementById("nGo").textContent = pGo ? pGo.length - 1 : "—";
+  document.getElementById("nSee").textContent = pSee ? pSee.length - 1 : "—";
+  const nm = p => p.map(i => R[i].name).join(" → ");
+  document.getElementById("pGo").innerHTML = pGo ? `<b style="color:var(--go)">On foot</b>: ${nm(pGo)}` : "";
+  document.getElementById("pSee").innerHTML = pSee ? `<b style="color:var(--see)">By eye</b>: ${nm(pSee)}` : `<b style="color:var(--see)">By eye</b>: no chain of views reaches it.`;
+}
+
+function legend() {
+  const L = {
+    walk: [["var(--go)", "", "doorway: walk directly between"]],
+    see: [["var(--see)", "dashed", "doorway view"], ["var(--see)", "dotted", "window view"], ["var(--see)", "", "open view"], ["var(--gold)", "dotted", "clerestory: light, air, sound"]],
+    both: [["var(--ink)", "", "shared: walk and see"], ["var(--go)", "", "walk only"], ["var(--see)", "dashed", "see only"], ["var(--gold)", "dotted", "clerestory"]]
+  }[mode];
+  const c = { depth: "Node colour: depth from the Vestibule, 0 (pink) to 4 (violet), the paper's scheme, as in the paper's figures.", control: "Node colour: control value; darker = neighbours depend on it for access.", mean: "Node colour: mean depth; darker = more remote from every other room.", gap: "Node colour: how many of its links are walk-only or see-only." }[colour];
+  document.getElementById("legend").innerHTML = L.map(([c, st, t]) => `<span><i style="border-top-color:${c};border-top-style:${st || "solid"}"></i>${t}</span>`).join("") + `<span>${c}</span>`;
+}
+
+function roomCard() {
+  const r = R[sel], g = gap(sel);
+  const bar = (label, v, max, fmt) => `<div class="m"><span>${label}</span><span class="t"><b style="width:${(v / max) * 100}%"></b></span><span class="v">${fmt ?? v}</span></div>`;
+  const chips = a => a.length ? a.map(i => `<button class="chip" data-id="${i}">${R[i].name}</button>`).join("") : "—";
+  document.getElementById("room").innerHTML = `<h3>Selected room</h3><h2>${r.name}</h2><p class="sub">depth ${r.depth} from the Vestibule</p>
+    ${bar("doorways", r.deg, 7)}${bar("views", r.vdeg, 7)}${bar("mean depth", r.mean, 3.59)}${bar("control value", r.control, 4.67)}
+    <dl class="nbs"><dt>walk and see</dt><dd>${chips(g.sh)}</dd><dt style="color:var(--see)">see only</dt><dd>${chips(g.vo)}</dd><dt style="color:var(--go)">walk only</dt><dd>${chips(g.po)}</dd></dl>`;
+  document.querySelectorAll("#room .chip").forEach(b => b.onclick = () => select(b.dataset.id));
+}
+
+function select(id) { sel = id; if (id !== from) { to = id; } document.getElementById("to").value = to; paint(); }
+
+const fSel = document.getElementById("from"), tSel = document.getElementById("to");
+for (const id of ids) { fSel.add(new Option(R[id].name, id)); tSel.add(new Option(R[id].name, id)); }
+fSel.value = from; tSel.value = to;
+fSel.onchange = () => { from = fSel.value; sel = from; paint(); };
+tSel.onchange = () => { to = tSel.value; sel = to; paint(); };
+for (const [gid, fn] of [["mode", v => { mode = v; document.getElementById("fig").classList.toggle("cmpmode", v === "both"); paint(); }], ["layout", v => { layout = v; document.getElementById("fig").classList.toggle("onplan", v === "plan"); morph(v); }]]) {
+  document.querySelectorAll(`#${gid} button`).forEach(b => b.onclick = () => {
+    document.querySelectorAll(`#${gid} button`).forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset.v);
+  });
+}
+document.getElementById("colour").onchange = e => { colour = e.target.value; paint(); };
+/* Open on a given pair: ?from=PLS&to=PL, or a message from the story page. */
+function setPair(f, t) { if (!R[f] || !R[t]) return; from = f; to = t; sel = t; fSel.value = f; tSel.value = t; paint(); }
+addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.bccPair) setPair(...e.data.bccPair); });
+const q = new URLSearchParams(location.search);
+draw(); paint();
+if (q.get("from") && q.get("to")) setPair(q.get("from"), q.get("to"));
+</script>
+</body>
+</html>

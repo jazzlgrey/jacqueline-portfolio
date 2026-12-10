@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk the City Club: seeing and entering</title>
+<link rel="stylesheet" href="theme.css">
+<script src="embed.js"></script>
+<style>
+/* Prototype C: a walk. You start in the Vestibule; doorways take you places,
+   views only show them. The plan stays dark except where you have been (lit)
+   and what you can see from where you stand (glimpsed). */
+*{box-sizing:border-box}
+body{margin:0;background:var(--midnight);color:var(--frost);font:16px/1.6 var(--sans)}
+.top{padding:18px max(3vw,16px)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:28px;padding:0 max(3vw,16px) 32px;align-items:start}
+.fig{position:relative;background:#050f24;border:1px solid var(--rule);aspect-ratio:1240/1020;width:min(100%,calc((100svh - 90px)*1.216))}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fogc{transition:r .7s ease,opacity .7s}
+.room circle{stroke:var(--midnight);stroke-width:2;vector-effect:non-scaling-stroke;transition:opacity .5s,fill .5s}
+.room text{font:400 26px var(--sans);fill:var(--frost);paint-order:stroke;stroke:var(--midnight);stroke-width:7px;transition:opacity .5s}
+.room.unk{opacity:0}
+.room.glimpse circle{fill:none;stroke:var(--ice);stroke-dasharray:4 4;stroke-width:2}
+.room.glimpse text{fill:var(--ice)}
+.room.here circle{fill:var(--moonshine);r:22}
+.trail{fill:none;stroke:var(--go);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.sight{stroke:var(--ice);stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;animation:glance 1.4s linear infinite}
+@keyframes glance{to{stroke-dashoffset:-22}}
+.you{fill:var(--moonshine);transition:cx .6s ease,cy .6s ease}
+.panel{display:flex;flex-direction:column;gap:16px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--muted);text-transform:lowercase}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,2.8vw,40px);line-height:1.08;margin:0}
+h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:0;line-height:1.1}
+.desc{margin:0;max-width:48ch}
+.goal{border:1px solid var(--moonshine);padding:10px 14px;font-size:14.5px}
+.goal b{font-family:var(--mono);font-weight:400;color:var(--moonshine);font-size:12px;letter-spacing:.05em;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font:inherit;font-size:14.5px;min-height:42px;padding:0 14px;cursor:pointer;background:transparent;color:var(--frost);border:1px solid var(--go)}
+.opts button:hover{background:rgba(240,122,150,.14)}
+.opts.see button{border:1px dashed var(--ice);color:var(--ice)}
+.opts.see button:hover{background:rgba(174,219,255,.1)}
+.opts.see button[aria-pressed=true]{background:var(--ice);color:var(--midnight)}
+button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.glance{margin:0;font-size:14.5px;color:var(--ice);min-height:1.6em;max-width:48ch}
+.glance img{width:100%;margin-top:8px;border:1px solid var(--rule);display:block}
+.count{display:flex;gap:24px}
+.count div{border-top:1px solid var(--rule);padding-top:4px;min-width:90px}
+.count b{font-family:var(--serif);font-weight:400;font-size:30px;display:block;line-height:1.1}
+.count span{font-size:12px;color:var(--muted)}
+.win{border:1px solid var(--lime);padding:12px 14px;font-size:14.5px;display:none}
+.win.on{display:block}
+.reset{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}
+.note{font-size:12.5px;color:var(--muted);padding:0 max(3vw,16px) 36px;max-width:90ch}
+@media(max-width:900px){main{grid-template-columns:1fr}.fig{width:100%}}
+</style>
+</head>
+<body>
+<nav class="top"><a class="logo" href="/">perlgray</a><span class="tag">prototype c · walk the floor</span><nav><a href="/projects.html">projects</a><a href="https://perlgray.substack.com/">writings</a><a href="/booklog.html">library</a></nav></nav>
+<main>
+  <div class="fig"><svg id="svg" viewBox="430 110 1240 1020" role="img" aria-label="Morgan's first-floor plan, dark except for the rooms you have visited and the rooms you can see from where you stand">
+    <defs><mask id="fog"><rect x="0" y="0" width="2048" height="1306" fill="#000"/><g id="fogholes"></g></mask></defs>
+    <image class="plan" href="img/plan.jpg" width="2048" height="1306" mask="url(#fog)"/>
+    <path class="trail" id="trail"/>
+    <g id="sights"></g><g id="rooms"></g>
+    <circle class="you" id="you" r="9"/>
+  </svg></div>
+  <div class="panel">
+    <div class="hide-embed"><p class="mono">Berkeley Women's City Club · first floor · Julia Morgan, 1929</p><h1>Walk the floor</h1></div>
+    <div class="goal" id="goal"></div>
+    <div><p class="mono">you are in</p><h2 id="here"></h2></div>
+    <p class="desc" id="desc"></p>
+    <div><p class="mono">walk through a doorway to</p><div class="opts" id="walk"></div></div>
+    <div><p class="mono">from here you can see</p><div class="opts see" id="see"></div><p class="glance" id="glance"></p></div>
+    <div class="count"><div><b id="steps">0</b><span>doorways crossed</span></div><div><b id="seen">0</b><span>of 18 rooms seen</span></div><div><b id="been">1</b><span>of 18 rooms entered</span></div></div>
+    <div class="win" id="win"></div>
+    <button class="reset" id="reset">start again from the Vestibule</button>
+  </div>
+</main>
+<p class="note hide-embed">Based on Jacqueline Song, "Two Graphs of One Building: Space Syntax and Sequential Experience of the Berkeley City Club", HISTART 192G, UC Berkeley, December 2026. Doorways follow the paper's connectivity graph; views follow its visual-access graph (clerestories excluded). Temporary closures, like Club Room A's shut doors, are not modelled. Room positions on the plan are approximate.</p>
+
+<script src="data.js"></script>
+<script>
+const D = BCC, R = D.rooms, NS = "http://www.w3.org/2000/svg", $ = id => document.getElementById(id);
+const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const TXT = {
+  ROOT: "Five steps up from Durant Avenue, through a deep carved portal like a church door. The Vestibule sits below the Main Lobby; you look up into a vaulted, well-lit room before you climb into it.",
+  ML: "Two bays by three, a proportion Palladio counted harmonious. Of all eighteen rooms it is the closest to every other. Through the windows to the east, a garden: you can see it, but there is no door to it here.",
+  BC: "A small room off the Lobby, the Books or Committee room, between the Lobby and Club Room A.",
+  N: "A small room beside the Vestibule, labelled Notice in the modelled plan. A dead end.",
+  GR: "Spacious and well lit, with lounge couches for members to wait. Down a short hallway, a humble door is signed “To the Spectators’ Gallery.”",
+  G: "One bay wide and eight long: a run of rib vaults you count off as you walk. Diamond-latticed windows frame the court's planting in small shapes. Seven doorways open off it, more than any other room.",
+  CRA: "A spacious drawing room with a great central fireplace and two wooden French doors, used for private events. When its doors are shut, so is the way to the West Court.",
+  O: "The office subdivision off the General Reception.",
+  MN: "A discreet small room in the southeast corner. Nothing is visible from it, and it is visible from nowhere.",
+  PLS: "A short stair, a turn, and a raised platform: below you, a turquoise pool under a run of round arches, each framing the next. Swimmers can hear you. There is no stair down.",
+  EC: "The Rhododendron Court. Its lawn was the first thing lost: members' heels sank into the grass, and it was paved. Four rooms look onto it; little that happens here is private.",
+  LO: "Designed as an open loggia, glazed later. Lounge chairs face the green of the court and, through a triple-arched window, the blue of the pool.",
+  DR: "A discreet wooden door at the far end of the Gallery. Today it is open to members, hotel guests and day-pass holders only. It is the single gate to the pool.",
+  L1: "A lavatory off the Gallery. A dead end.", L2: "A lavatory off the Gallery. A dead end.",
+  CRB: "Behind a dark, heavy wooden door that takes some strength to move. From 2002 until summer 2026 it housed the 50-seat Central Works Theater.",
+  WC: "The Camellia Court: flagstone from the beginning, a memorial garden, with Clara Huntington's bas-relief “Youth” on its west wall. You could not have seen it from any arrival room.",
+  PL: "The deepest room on the floor, four thresholds from the Vestibule. Teal and dijon, chevron tile along the plinth, arches and their reflections nested in the water. Look up: the gallery where you may have stood."
+};
+const GLANCE = {
+  EC: ["Leafy courtyard, through latticed glass.", "img/east-court-1.jpg"], PL: ["Turquoise water under nested arches.", "img/pool-gallery.jpg"],
+  WC: ["A pale bas-relief among camellias.", "img/west-court-1.jpg"], LO: ["Lounge chairs, and beyond them a window onto water.", "img/loggia-pool.jpg"]
+};
+const GOALS = [
+  { id: "pool", text: "From the Spectators' Gallery you can see the pool. Now get into the water.", test: s => s.here === "PL" && s.sawPoolFrom.has("PLS"), done: s => `You crossed ${s.steps} doorways. The shortest route from gallery to water is 5, through the Reception, Lobby, Gallery and Dressing Room, for a pool that was one glance away. Morgan kept swimmers' and spectators' routes apart: performance and privacy at once.` },
+  { id: "west", text: "Find the second garden. Nothing in the arrival rooms will show it to you.", test: s => s.here === "WC", done: s => `The West Court appears only once you are inside Club Room A: a discovery, not an approach. Compare the East Court, visible from the Lobby, the first room you enter.` }
+];
+
+let S;
+function reset() { S = { here: "ROOT", steps: 0, been: new Set(["ROOT"]), seen: new Set(["ROOT"]), trail: ["ROOT"], look: null, sawPoolFrom: new Set(), goal: 0, won: [] }; render(); }
+const walkN = id => D.neighbors(D.walk, id), seeN = id => D.neighbors(D.seeEdges, id);
+const roomEls = {}, holes = {};
+for (const id in R) {
+  holes[id] = $("fogholes").appendChild(el("circle", { class: "fogc", cx: R[id].x, cy: R[id].y, r: 0, fill: "#fff" }));
+  const g = el("g", { class: "room" }); g.append(el("circle", { cx: R[id].x, cy: R[id].y, r: 13, fill: D.depthColor[R[id].depth] }));
+  const t = el("text", { x: R[id].x + 26, y: R[id].y + 9 }); t.textContent = R[id].name; g.append(t);
+  roomEls[id] = $("rooms").appendChild(g);
+}
+function go(id) { S.here = id; S.steps++; S.been.add(id); S.trail.push(id); S.look = null; render(); }
+function look(id) { S.look = S.look === id ? null : id; if (S.here === "PLS" && id === "PL") S.sawPoolFrom.add("PLS"); render(); }
+
+function render() {
+  const h = S.here; seeN(h).forEach(n => S.seen.add(n));
+  if (h === "PLS") S.sawPoolFrom.add("PLS");
+  $("here").textContent = R[h].name; $("desc").textContent = TXT[h];
+  $("walk").innerHTML = ""; $("see").innerHTML = "";
+  for (const n of walkN(h)) { const b = document.createElement("button"); b.textContent = R[n].name; b.onclick = () => go(n); $("walk").append(b); }
+  const sv = seeN(h);
+  for (const n of sv) { const b = document.createElement("button"); b.textContent = R[n].name + (walkN(h).includes(n) ? "" : "  · no door"); b.setAttribute("aria-pressed", S.look === n); b.onclick = () => look(n); $("see").append(b); }
+  if (!sv.length) $("see").innerHTML = '<span class="mono">nothing beyond these walls</span>';
+  const L = S.look;
+  $("glance").innerHTML = L ? `${R[L].name}${walkN(h).includes(L) ? ", one doorway away." : `: in view, but ${D.path(D.walk, h, L).length - 1} doorways away on foot.`}${GLANCE[L] ? " " + GLANCE[L][0] + `<img src="${GLANCE[L][1]}" alt="">` : ""}` : "";
+  // map
+  const vis = new Set(sv);
+  for (const id in R) {
+    const g = roomEls[id], isBeen = S.been.has(id);
+    g.setAttribute("class", "room" + (id === h ? " here" : isBeen ? "" : vis.has(id) ? " glimpse" : " unk"));
+    holes[id].setAttribute("r", id === h ? 150 : isBeen ? 105 : vis.has(id) ? 70 : 0);
+    holes[id].setAttribute("opacity", id === h ? 1 : isBeen ? .7 : .4);
+  }
+  $("sights").innerHTML = "";
+  for (const n of sv) $("sights").append(el("line", { class: "sight", x1: R[h].x, y1: R[h].y, x2: R[n].x, y2: R[n].y }));
+  $("trail").setAttribute("d", "M" + S.trail.map(i => R[i].x + " " + R[i].y).join(" L"));
+  $("you").setAttribute("cx", R[h].x); $("you").setAttribute("cy", R[h].y);
+  $("steps").textContent = S.steps; $("seen").textContent = new Set([...S.seen, ...S.been]).size; $("been").textContent = S.been.size;
+  // goals
+  const G = GOALS[S.goal];
+  if (G && G.test(S)) { S.won.push(G.done(S)); S.goal++; }
+  const next = GOALS[S.goal];
+  $("goal").innerHTML = next ? `<b>task ${S.goal + 1} of ${GOALS.length}</b>${next.text}` : `<b>both tasks done</b>Keep wandering, or start again.`;
+  $("win").classList.toggle("on", S.won.length > 0); $("win").innerHTML = S.won.map(t => `<p style="margin:0 0 8px">${t}</p>`).join("");
+}
+$("reset").onclick = reset;
+/* Start somewhere else: ?start=PLS&task=2, or a message from the story page. */
+function startAt(at, goal) {
+  reset(); if (!R[at]) return;
+  Object.assign(S, { here: at, been: new Set([at]), seen: new Set([at]), trail: [at], goal: Math.max(0, Math.min(GOALS.length - 1, goal || 0)) });
+  render();
+}
+addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.bccWalk) startAt(...e.data.bccWalk); });
+const q = new URLSearchParams(location.search);
+if (q.get("start")) startAt(q.get("start"), (+q.get("task") || 1) - 1); else reset();
+</script>
+</body>
+</html>
