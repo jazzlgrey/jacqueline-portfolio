@@ -140,7 +140,7 @@ function draw() {
 }
 function morph(to) {
   const from = { ...cur }, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 900;
-  const f = now => { const p = Math.min(1, (now - t0) / dur), k = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  const f = now => { const p = Math.max(0, Math.min(1, (now - t0) / dur)), k = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
     ids.forEach(id => { const a = from[id], b = pos[to](id); cur[id] = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; });
     draw(); if (p < 1) requestAnimationFrame(f); };
   requestAnimationFrame(f);

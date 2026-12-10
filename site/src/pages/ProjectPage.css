@@ -241,3 +241,55 @@ body.body--rose {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------ project index */
+.pp-index-row {
+  display: flex;
+  align-items: baseline;
+  gap: calc(48 * var(--u));
+  padding-top: calc(20 * var(--u));
+  border-top: 1px solid rgb(232 236 245 / 0.28);
+  color: var(--color-white);
+}
+
+.pp-index-row__n,
+.pp-index-row__m {
+  font-family: var(--font-mono);
+  font-size: max(calc(20 * var(--u)), 11px);
+  color: var(--color-lotus);
+}
+
+.pp-index-row__t {
+  font-family: var(--font-serif);
+  font-size: max(calc(38 * var(--u)), 17px);
+}
+
+.pp-index-row__m {
+  margin-left: auto;
+}
+
+.pp-index-row:hover .pp-index-row__t {
+  color: var(--color-lime);
+}
+
+.pp-index-row::after {
+  inset: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 767px) {
+  .pp-index-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    column-gap: 14px;
+  }
+
+  .pp-index-row__m {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-left: 44px;
+  }
+}

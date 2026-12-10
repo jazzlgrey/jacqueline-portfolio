@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pauses and discoveries: seeing and entering in Julia Morgan's Berkeley City Club</title>
 <link rel="stylesheet" href="theme.css">
+<script>/* ?preview: the live thumbnail on the portfolio's Project Page: the pool photo with the argument drawn over it. */
+if(/[?&]preview\b/.test(location.search))document.documentElement.classList.add('preview')</script>
 <style>
 /* Prototype A: a story map. Morgan's 1929 plan stays pinned while the essay
    scrolls past it; each chapter draws its routes (going) and sight lines (seeing). */
@@ -105,9 +107,54 @@ footer ol{padding-left:18px;max-width:90ch}
   .key{display:none}
 }
 @media(prefers-reduced-motion:reduce){.route{transition:none}.seeL.hot{animation:none}html{scroll-behavior:auto}}
+.pv{display:none}
+.preview body{overflow:hidden;background:#000}
+.preview body>*:not(.pv){display:none!important}
+.preview .pv{display:block;position:fixed;inset:0;overflow:hidden}
+.pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.12) translateY(-1.5%)}}
+.pv::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(3,11,28,.72) 0%,rgba(3,11,28,.12) 34%,rgba(3,11,28,.1) 62%,rgba(3,11,28,.7) 100%)}
+.pv svg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.pv .t{position:absolute;z-index:3;left:34px;top:28px;max-width:62%}
+.pv .t p{font-family:var(--mono);font-size:13px;letter-spacing:.05em;color:rgba(232,236,245,.75);margin:0 0 8px;text-transform:lowercase}
+.pv .t h2{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.05;margin:0;color:var(--frost)}
+.pv .count{position:absolute;z-index:3;right:34px;bottom:26px;display:flex;gap:28px;font-family:var(--mono);font-size:14px;color:var(--frost)}
+.pv .count b{font-family:var(--serif);font-weight:400;font-size:46px;display:block;line-height:1}
+.pv .count .s{color:var(--ice)}.pv .count .g{color:var(--go)}
+.pv .count>div{opacity:0;transition:opacity .6s}
+.pv.s1 .count .s,.pv.s2 .count .g{opacity:1}
+.pv .n circle{stroke:#030b1c;stroke-width:2.5}
+.pv .n text{font:400 19px var(--sans);fill:var(--frost);paint-order:stroke;stroke:rgba(3,11,28,.85);stroke-width:5px}
+.pv .n text.mono{font-family:var(--mono);font-size:15px;letter-spacing:.04em}
+.pv .n{opacity:0;transition:opacity .5s}
+.pv .n.on{opacity:1}
+.pv .pulse{fill:none;stroke:var(--moonshine);stroke-width:2;animation:pulse 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+.pv .sight{stroke:var(--ice);stroke-width:3.5;stroke-dasharray:9 8;opacity:0;transition:opacity .8s;animation:glance 1.3s linear infinite}
+.pv.s1 .sight{opacity:1}
+.pv .route{opacity:1;vector-effect:none;transition:none;fill:none;stroke:var(--go);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.pv.s2 .route{transition:stroke-dashoffset 5s cubic-bezier(.45,0,.55,1);stroke-dashoffset:0}
+.pv.out>*:not(img){opacity:0!important;transition:opacity .9s}
+@media(prefers-reduced-motion:reduce){.pv img,.pv .pulse,.pv .sight{animation:none}}
 </style>
 </head>
 <body>
+<div class="pv" id="pv" aria-hidden="true">
+  <img src="img/pool-gallery.jpg" alt="">
+  <svg viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid slice">
+    <line class="sight" x1="500" y1="690" x2="500" y2="520"/>
+    <path class="route" pathLength="1" d="M500 690 C 340 720, 200 720, 150 680 C 90 620, 60 520, 75 420 C 85 340, 80 290, 95 250 C 150 190, 330 200, 470 140 C 560 95, 650 80, 730 95 C 830 150, 870 300, 820 420 C 760 500, 620 520, 500 520"/>
+    <g class="n" data-at="0"><circle class="pulse" cx="500" cy="690" r="11"/><circle cx="500" cy="690" r="11" fill="#fff8bd"/><text x="522" y="697">you, in the spectators’ gallery</text></g>
+    <g class="n" data-at="0"><circle cx="500" cy="520" r="11" fill="#735889"/><text x="522" y="527">the pool</text></g>
+    <g class="n w" data-step="1"><circle cx="150" cy="680" r="7" fill="#d6e4f5"/><text class="mono" x="168" y="666">general reception</text></g>
+    <g class="n w" data-step="2"><circle cx="75" cy="420" r="7" fill="#e4e4e4"/><text class="mono" x="93" y="425">main lobby</text></g>
+    <g class="n w" data-step="3"><circle cx="95" cy="250" r="7" fill="#d6e4f5"/><text class="mono" x="113" y="272">gallery</text></g>
+    <g class="n w" data-step="4"><circle cx="730" cy="95" r="7" fill="#fdf1c8"/><text class="mono" x="748" y="88">dressing room</text></g>
+  </svg>
+  <div class="t"><p>berkeley city club · julia morgan, 1929</p><h2>One glance apart, five doorways apart</h2></div>
+  <div class="count"><div class="s"><b>1</b>view</div><div class="g"><b id="pvN">0</b>doorways</div></div>
+</div>
+
 <nav class="top"><a class="logo" href="/">perlgray</a><button class="tag modes-open" type="button" aria-haspopup="dialog">three ways to experience this ↗</button><nav><a href="/projects.html">projects</a><a href="https://perlgray.substack.com/">writings</a><a href="/booklog.html">library</a></nav></nav>
 <div class="wrap" id="read">
   <div class="stage">
@@ -314,7 +361,7 @@ function zoomTo(target) {
   cancelAnimationFrame(anim);
   const from = vb.slice(), t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1100;
   const step = now => {
-    const p = Math.min(1, (now - t0) / dur), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const p = Math.max(0, Math.min(1, (now - t0) / dur)), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
     vb = from.map((v, i) => v + (target[i] - v) * e);
     svg.setAttribute("viewBox", vb.join(" "));
     if (p < 1) anim = requestAnimationFrame(step);
@@ -347,8 +394,29 @@ let current;
 const io = new IntersectionObserver(es => {
   for (const e of es) if (e.isIntersecting && e.target !== current) { current = e.target; apply(current); }
 }, { rootMargin: "-45% 0px -45% 0px" });
-document.querySelectorAll(".chap").forEach(s => io.observe(s));
-apply(document.querySelector(".chap"));
+const preview = document.documentElement.classList.contains("preview");
+if (preview) {
+  /* One loop: the view across the hall, then the long way round on foot. */
+  const pv = document.getElementById("pv"), N = document.getElementById("pvN");
+  const nodes = [...pv.querySelectorAll(".n")], timers = [];
+  const at = (ms, f) => timers.push(setTimeout(f, ms));
+  const run = () => {
+    pv.className = "pv"; N.textContent = "0";
+    nodes.forEach(n => n.classList.remove("on"));
+    void pv.offsetWidth;
+    at(300, () => nodes.filter(n => n.dataset.at).forEach(n => n.classList.add("on")));
+    at(1300, () => pv.classList.add("s1"));
+    at(3200, () => pv.classList.add("s2"));
+    [0.17, 0.39, 0.6, 0.8, 1].forEach((f, i) => at(3200 + f * 5000, () => {
+      N.textContent = i + 1;
+      const w = pv.querySelector(`.n[data-step="${i + 1}"]`); if (w) w.classList.add("on");
+    }));
+    at(12500, () => pv.classList.add("out"));
+    at(13500, run);
+  };
+  run();
+} else document.querySelectorAll(".chap").forEach(s => io.observe(s));
+if (!preview) apply(document.querySelector(".chap"));
 
 /* The walk and the explorer are their own pages (walk.html, graphs.html),
    framed here. They report their height so the frames never scroll, and the
@@ -375,7 +443,7 @@ modes.addEventListener("click", e => {
 });
 modes.addEventListener("close", () => { try { sessionStorage.setItem("bccModesSeen", "1"); } catch (_) {} });
 let seen = false; try { seen = !!sessionStorage.getItem("bccModesSeen"); } catch (_) {}
-if (!seen && !location.hash) setTimeout(openModes, 600);
+if (!seen && !location.hash && !preview) setTimeout(openModes, 600);
 /* the switcher marks the part you are in */
 const tabs = document.querySelectorAll(".switcher a");
 const partIO = new IntersectionObserver(es => es.forEach(e => {
