@@ -6,7 +6,9 @@
 <title>Pauses and discoveries: seeing and entering in Julia Morgan's Berkeley City Club</title>
 <link rel="stylesheet" href="theme.css">
 <script>/* ?preview: the live thumbnail on the portfolio's Project Page: the pool photo with the argument drawn over it. */
-if(/[?&]preview\b/.test(location.search))document.documentElement.classList.add('preview')</script>
+if(/[?&]preview\b/.test(location.search))document.documentElement.classList.add('preview');
+/* ?preview=arch: a tall, text-free version seen through the homepage's arcade windows. */
+if(/[?&]preview=arch\b/.test(location.search))document.documentElement.classList.add('arch')</script>
 <style>
 /* Prototype A: a story map. Morgan's 1929 plan stays pinned while the essay
    scrolls past it; each chapter draws its routes (going) and sight lines (seeing). */
@@ -135,6 +137,8 @@ footer ol{padding-left:18px;max-width:90ch}
 .pv .route{opacity:1;vector-effect:none;transition:none;fill:none;stroke:var(--go);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
 .pv.s2 .route{transition:stroke-dashoffset 5s cubic-bezier(.45,0,.55,1);stroke-dashoffset:0}
 .pv.out>*:not(img){opacity:0!important;transition:opacity .9s}
+.arch .pv .t,.arch .pv .count,.arch .pv .n text,.arch .pv .route,.arch .pv .n[data-step]{display:none}
+.arch .pv::before{background:rgba(3,11,28,.18)}
 @media(prefers-reduced-motion:reduce){.pv img,.pv .pulse,.pv .sight{animation:none}}
 </style>
 </head>
@@ -398,6 +402,15 @@ const preview = document.documentElement.classList.contains("preview");
 if (preview) {
   /* One loop: the view across the hall, then the long way round on foot. */
   const pv = document.getElementById("pv"), N = document.getElementById("pvN");
+  if (document.documentElement.classList.contains("arch")) {
+    /* tall frame seen through small arches: only the glance from the gallery to the pool */
+    const svg = pv.querySelector("svg"), set = (sel, attrs) => { const e = svg.querySelector(sel); for (const k in attrs) e.setAttribute(k, attrs[k]); };
+    svg.setAttribute("viewBox", "0 0 600 900");
+    set(".sight", { x1: 300, y1: 830, x2: 300, y2: 430 });
+    set(".route", { d: "M300 830 C 200 860, 110 850, 90 790 C 60 700, 50 600, 60 500 C 70 400, 70 300, 100 220 C 180 120, 380 90, 480 130 C 560 200, 570 380, 520 520 C 470 590, 380 600, 300 600" });
+    const pts = [[300, 830], [300, 430], [90, 790], [60, 500], [100, 220], [480, 130]];
+    [...svg.querySelectorAll(".n")].forEach((g, i) => g.querySelectorAll("circle").forEach(c => { c.setAttribute("cx", pts[i][0]); c.setAttribute("cy", pts[i][1]); c.setAttribute("r", i < 2 ? 12 : 10); }));
+  }
   const nodes = [...pv.querySelectorAll(".n")], timers = [];
   const at = (ms, f) => timers.push(setTimeout(f, ms));
   const run = () => {
