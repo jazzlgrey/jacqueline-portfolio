@@ -6,6 +6,7 @@ export const links = {
   library: '/booklog.html',
   atlas: '/projects/atlas.html',
   tango: '/projects/tango/',
+  cityClub: '/projects/city-club/',
   email: 'mailto:itsjacquelinehere@gmail.com',
   phone: 'tel:+15106102682',
   instagram: 'https://www.instagram.com/perlgray/',

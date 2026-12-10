@@ -1,0 +1,28 @@
+/* The perlgray site's look (site/src/styles/tokens.css, fonts.css), shared by
+   the City Club prototypes. */
+@font-face{font-family:"Season Serif";src:url("fonts/SeasonSerif-TRIAL-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Season Serif";src:url("fonts/SeasonSerif-TRIAL-RegularItalic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Season Sans";src:url("fonts/SeasonSans-TRIAL-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Haffer Mono";src:url("fonts/HafferMono-TRIAL-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Kapakana";src:url("fonts/Kapakana-Regular-latin.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{
+  --midnight:#030b1c;--frost:#e8ecf5;--ice:#aedbff;--moonshine:#fff8bd;--lotus:#dcc6d2;--rose:#8f1a37;--lime:#b3ff1a;
+  --paper:var(--midnight);--ink:var(--frost);--muted:#9aa3b8;--rule:rgba(232,236,245,.16);
+  --go:#f07a96;--see:var(--ice);--gold:var(--moonshine);--card:#0a1630;
+  --serif:"Season Serif","Iowan Old Style",Georgia,serif;--sans:"Season Sans",system-ui,sans-serif;--mono:"Haffer Mono",ui-monospace,Menlo,monospace;--script:"Kapakana","Snell Roundhand",cursive;
+  color-scheme:dark;
+}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a:hover{color:var(--lime)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:lowercase}
+.top .logo{font-family:var(--script);font-size:34px;text-transform:none;letter-spacing:0;line-height:1}
+.top nav{display:flex;gap:22px}
+.top a{color:var(--frost);text-decoration:none}
+.top .tag{color:var(--muted)}
+/* Morgan's pencil drawing, inverted into light lines on midnight. */
+.plan{filter:invert(1) hue-rotate(180deg) sepia(.15) contrast(1.25) brightness(.9)}
+/* Embedded in the combined page: no site nav, no page title, the figure fills its column. */
+.embed .top,.embed .hide-embed{display:none!important}
+.embed .fig{width:min(100%,920px)!important}
+.embed body{background:transparent}
+@media(max-width:600px){.top{flex-wrap:wrap;row-gap:6px}.top .tag{order:3;width:100%}.top nav{gap:14px}}

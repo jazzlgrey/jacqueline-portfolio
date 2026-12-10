@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pauses and discoveries: seeing and entering in Julia Morgan's Berkeley City Club</title>
+<link rel="stylesheet" href="theme.css">
+<script>/* ?preview: the live thumbnail on the portfolio's Project Page: the pool photo with the argument drawn over it. */
+if(/[?&]preview\b/.test(location.search))document.documentElement.classList.add('preview')</script>
+<style>
+/* Prototype A: a story map. Morgan's 1929 plan stays pinned while the essay
+   scrolls past it; each chapter draws its routes (going) and sight lines (seeing). */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+a{color:inherit}
+.top{padding:18px max(3vw,16px);position:relative;z-index:3}
+.wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr)}
+.stage{position:sticky;top:0;height:100svh;padding:8px 0 16px max(3vw,16px)}
+.map{position:relative;height:100%;background:#050f24;border:1px solid var(--rule);overflow:hidden}
+.map svg{width:100%;height:100%;display:block}
+.veil{fill:var(--midnight);opacity:.35;transition:opacity .6s}
+.walk,.seeL,.route{vector-effect:non-scaling-stroke}
+.walk{stroke:var(--go);stroke-width:2.5;opacity:0;transition:opacity .5s}
+.seeL{stroke:var(--see);stroke-width:2.5;stroke-dasharray:7 5;opacity:0;transition:opacity .5s}
+.walk.on,.seeL.on{opacity:.9}
+.seeL.clere{stroke:var(--gold);stroke-dasharray:1 6;stroke-linecap:round;stroke-width:3.5}
+.dim .walk.on,.dim .seeL.on{opacity:.18}
+.walk.hot,.seeL.hot{opacity:1!important;stroke-width:4.5}
+.seeL.hot{animation:glance 1.2s linear infinite}
+@keyframes glance{to{stroke-dashoffset:-24}}
+.route{fill:none;stroke:var(--go);stroke-width:6;opacity:.55;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s ease-in-out}
+.route.on{stroke-dashoffset:0}
+.room circle{stroke:var(--midnight);stroke-width:2.5;transition:r .4s,opacity .4s;cursor:pointer}
+.room text{font:400 28px var(--sans);fill:var(--frost);paint-order:stroke;stroke:var(--midnight);stroke-width:8px;opacity:0;transition:opacity .4s;pointer-events:none}
+.room.lit circle{r:22}
+.room.lit text{opacity:1}
+.dim .room:not(.lit) circle{opacity:.35}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;max-width:240px;opacity:0;transition:opacity .15s}
+.tip b{font-family:var(--serif);font-weight:400;font-size:17px;display:block}
+.key{position:absolute;left:12px;top:12px;background:rgba(3,11,28,.88);border:1px solid var(--rule);padding:8px 12px;font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}
+.key i{display:inline-block;width:26px;height:0;border-top:3px solid var(--go);vertical-align:middle;margin-right:6px}
+.key i.s{border-top:3px dashed var(--see)}
+.steps{padding:0 max(3vw,16px) 0 clamp(20px,3vw,48px)}
+.chap{min-height:92svh;display:flex;flex-direction:column;justify-content:center;padding:6svh 0}
+.chap:first-child{min-height:86svh;justify-content:flex-start;padding-top:12svh}
+.chap:last-child{min-height:100svh}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:lowercase;color:var(--muted);margin:0 0 10px}
+h1,h2{font-family:var(--serif);font-weight:400;margin:0 0 14px;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,3.6vw,54px)}h2{font-size:clamp(26px,2.3vw,34px)}
+.chap p{margin:0 0 14px;max-width:46ch}
+.go{color:var(--go);font-weight:500}.sk{color:var(--see);font-weight:500}
+.stat{display:flex;gap:22px;margin:6px 0 16px;flex-wrap:wrap}
+.stat div{border-top:1px solid var(--rule);padding-top:6px;min-width:96px}
+.stat b{font-family:var(--serif);font-weight:400;font-size:32px;display:block;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted)}
+figure{margin:8px 0 18px;max-width:46ch}
+figure img{width:100%;display:block;border:1px solid var(--rule)}
+figure.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:6px;grid-column:1/-1}
+blockquote{margin:0 0 14px;padding-left:14px;border-left:2px solid var(--gold);font-family:var(--serif);font-size:19px;max-width:42ch}
+.meta{font-size:13px;color:var(--muted)}
+.down{font-size:13px;color:var(--muted);margin-top:28px}
+.try{font:inherit;font-size:14.5px;min-height:42px;padding:0 14px;margin:4px 0 8px;cursor:pointer;background:transparent;color:var(--moonshine);border:1px solid var(--moonshine)}
+.try:hover{background:rgba(255,248,189,.1)}
+.try:focus-visible,.next:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.next{color:var(--moonshine)}
+/* Mode chooser: a lightbox on arrival, and a switcher that stays on screen. */
+.modes-open{font:inherit;font-size:12px;letter-spacing:.04em;background:none;border:1px solid var(--moonshine);color:var(--moonshine);padding:7px 12px;border-radius:999px;cursor:pointer}
+.modes-open:hover{background:rgba(255,248,189,.12)}
+dialog.modes{width:min(960px,calc(100vw - 32px));max-height:calc(100svh - 32px);overflow:auto;padding:clamp(22px,3vw,40px);background:var(--card);color:var(--frost);border:1px solid var(--rule);box-shadow:0 30px 120px rgba(0,0,0,.6)}
+dialog.modes::backdrop{background:rgba(3,11,28,.78);backdrop-filter:blur(6px)}
+dialog.modes[open]{animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.modes .x{position:absolute;top:12px;right:12px;width:44px;height:44px;font-size:22px;background:none;border:0;color:var(--muted);cursor:pointer}
+.modes .x:hover{color:var(--frost)}
+.modes h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3vw,42px);line-height:1.08;margin:0 0 10px;max-width:20ch;text-wrap:balance}
+.modes .lede{margin:0 0 26px;color:var(--muted);max-width:60ch}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mode{--c:var(--moonshine);display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:var(--frost);background:rgba(232,236,245,.03);border:1px solid var(--rule);padding:16px;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
+.mode:hover,.mode:focus-visible{border-color:var(--c);transform:translateY(-3px);background:rgba(232,236,245,.06);outline:none}
+.mode svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.mode .n{font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--c)}
+.mode b{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.1}
+.mode span.d{font-size:14px;color:var(--muted);line-height:1.5}
+.mode .go-to{margin-top:auto;padding-top:6px;font-family:var(--mono);font-size:12px;color:var(--c)}
+.mode.m-walk{--c:var(--go)}.mode.m-explore{--c:var(--ice)}
+.modes .foot{margin:20px 0 0;font-size:13px;color:var(--muted)}
+.switcher{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:2px;padding:4px;background:rgba(10,22,48,.92);backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:999px;box-shadow:0 10px 40px rgba(0,0,0,.45);font-family:var(--mono);font-size:12.5px}
+.switcher a,.switcher button{color:var(--frost);text-decoration:none;padding:9px 16px;border-radius:999px;border:0;background:none;font:inherit;cursor:pointer;transition:background .2s,color .2s}
+.switcher a:hover{background:rgba(232,236,245,.08);color:var(--frost)}
+.switcher a[aria-current=true]{background:var(--frost);color:var(--midnight)}
+.switcher button{color:var(--muted);padding:9px 12px}
+.switcher button:hover{color:var(--moonshine)}
+@media(max-width:700px){.mode-grid{grid-template-columns:1fr;gap:10px}.mode{display:grid;grid-template-columns:80px 1fr;column-gap:14px;row-gap:2px;padding:12px}.mode svg{grid-row:1/5;margin:0;align-self:center}.mode b{font-size:22px}.mode span.d{font-size:13px}.modes .lede{font-size:14px;margin-bottom:18px}.modes h2{font-size:26px;padding-right:30px}}
+.act{border-top:1px solid var(--rule);padding:56px 0 24px;scroll-margin-top:0}
+.act-head{padding:0 max(3vw,16px) 8px;max-width:78ch}
+.act iframe{display:block;width:100%;height:900px;border:0;background:transparent}
+footer{padding:40px max(3vw,16px);font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
+footer ol{padding-left:18px;max-width:90ch}
+@media(max-width:900px){
+  .wrap{display:block}
+  .stage{height:52svh;padding:0 10px;z-index:2}
+  .steps{padding:0 18px;position:relative;z-index:1}
+  .chap,.chap:first-child,.chap:last-child{min-height:auto;padding:46svh 0 20svh}
+  .chap>*{background:rgba(3,11,28,.92)}
+  .key{display:none}
+}
+@media(prefers-reduced-motion:reduce){.route{transition:none}.seeL.hot{animation:none}html{scroll-behavior:auto}}
+.pv{display:none}
+.preview body{overflow:hidden;background:#000}
+.preview body>*:not(.pv){display:none!important}
+.preview .pv{display:block;position:fixed;inset:0;overflow:hidden}
+.pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.12) translateY(-1.5%)}}
+.pv::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(3,11,28,.72) 0%,rgba(3,11,28,.12) 34%,rgba(3,11,28,.1) 62%,rgba(3,11,28,.7) 100%)}
+.pv svg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.pv .t{position:absolute;z-index:3;left:34px;top:28px;max-width:62%}
+.pv .t p{font-family:var(--mono);font-size:13px;letter-spacing:.05em;color:rgba(232,236,245,.75);margin:0 0 8px;text-transform:lowercase}
+.pv .t h2{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.05;margin:0;color:var(--frost)}
+.pv .count{position:absolute;z-index:3;right:34px;bottom:26px;display:flex;gap:28px;font-family:var(--mono);font-size:14px;color:var(--frost)}
+.pv .count b{font-family:var(--serif);font-weight:400;font-size:46px;display:block;line-height:1}
+.pv .count .s{color:var(--ice)}.pv .count .g{color:var(--go)}
+.pv .count>div{opacity:0;transition:opacity .6s}
+.pv.s1 .count .s,.pv.s2 .count .g{opacity:1}
+.pv .n circle{stroke:#030b1c;stroke-width:2.5}
+.pv .n text{font:400 19px var(--sans);fill:var(--frost);paint-order:stroke;stroke:rgba(3,11,28,.85);stroke-width:5px}
+.pv .n text.mono{font-family:var(--mono);font-size:15px;letter-spacing:.04em}
+.pv .n{opacity:0;transition:opacity .5s}
+.pv .n.on{opacity:1}
+.pv .pulse{fill:none;stroke:var(--moonshine);stroke-width:2;animation:pulse 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+.pv .sight{stroke:var(--ice);stroke-width:3.5;stroke-dasharray:9 8;opacity:0;transition:opacity .8s;animation:glance 1.3s linear infinite}
+.pv.s1 .sight{opacity:1}
+.pv .route{opacity:1;vector-effect:none;transition:none;fill:none;stroke:var(--go);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.pv.s2 .route{transition:stroke-dashoffset 5s cubic-bezier(.45,0,.55,1);stroke-dashoffset:0}
+.pv.out>*:not(img){opacity:0!important;transition:opacity .9s}
+@media(prefers-reduced-motion:reduce){.pv img,.pv .pulse,.pv .sight{animation:none}}
+</style>
+</head>
+<body>
+<div class="pv" id="pv" aria-hidden="true">
+  <img src="img/pool-gallery.jpg" alt="">
+  <svg viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid slice">
+    <line class="sight" x1="500" y1="690" x2="500" y2="520"/>
+    <path class="route" pathLength="1" d="M500 690 C 340 720, 200 720, 150 680 C 90 620, 60 520, 75 420 C 85 340, 80 290, 95 250 C 150 190, 330 200, 470 140 C 560 95, 650 80, 730 95 C 830 150, 870 300, 820 420 C 760 500, 620 520, 500 520"/>
+    <g class="n" data-at="0"><circle class="pulse" cx="500" cy="690" r="11"/><circle cx="500" cy="690" r="11" fill="#fff8bd"/><text x="522" y="697">you, in the spectators’ gallery</text></g>
+    <g class="n" data-at="0"><circle cx="500" cy="520" r="11" fill="#735889"/><text x="522" y="527">the pool</text></g>
+    <g class="n w" data-step="1"><circle cx="150" cy="680" r="7" fill="#d6e4f5"/><text class="mono" x="168" y="666">general reception</text></g>
+    <g class="n w" data-step="2"><circle cx="75" cy="420" r="7" fill="#e4e4e4"/><text class="mono" x="93" y="425">main lobby</text></g>
+    <g class="n w" data-step="3"><circle cx="95" cy="250" r="7" fill="#d6e4f5"/><text class="mono" x="113" y="272">gallery</text></g>
+    <g class="n w" data-step="4"><circle cx="730" cy="95" r="7" fill="#fdf1c8"/><text class="mono" x="748" y="88">dressing room</text></g>
+  </svg>
+  <div class="t"><p>berkeley city club · julia morgan, 1929</p><h2>One glance apart, five doorways apart</h2></div>
+  <div class="count"><div class="s"><b>1</b>view</div><div class="g"><b id="pvN">0</b>doorways</div></div>
+</div>
+
+<nav class="top"><a class="logo" href="/">perlgray</a><button class="tag modes-open" type="button" aria-haspopup="dialog">three ways to experience this ↗</button><nav><a href="/projects.html">projects</a><a href="https://perlgray.substack.com/">writings</a><a href="/booklog.html">library</a></nav></nav>
+<div class="wrap" id="read">
+  <div class="stage">
+    <div class="map" id="map">
+      <svg id="svg" viewBox="0 0 2048 1306" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Julia Morgan's first-floor plan of the Berkeley Women's City Club, 1929, with the modelled rooms, walking links and sight lines drawn over it">
+        <image class="plan" href="img/plan.jpg" x="0" y="0" width="2048" height="1306"/>
+        <rect class="veil" id="veil" x="0" y="0" width="2048" height="1306"/>
+        <g id="edges"></g>
+        <path class="route" id="route" pathLength="1"/>
+        <g id="rooms"></g>
+      </svg>
+      <div class="tip" id="tip"></div>
+      <div class="key"><span><i></i>going: a doorway you can walk through</span><span><i class="s"></i>seeing: a view into the room</span></div>
+    </div>
+  </div>
+
+  <div class="steps" id="steps">
+    <section class="chap" data-view="430 110 1240 1020" data-lit="" data-walk="" data-see="">
+      <p class="eyebrow">History of Art 192G · December 2026</p>
+      <h1>Pauses and discoveries</h1>
+      <p>In Julia Morgan's Berkeley Women's City Club (1929–30), seeing a space and entering it are arranged as two different experiences. Morgan sequences them with pauses and discoveries, and each sequence serves the social function of the rooms it leads to: a festive garden, an intimate one, a pool that can be watched while its swimmers keep a route of their own.</p>
+      <p>This map follows my research paper, <em>Two Graphs of One Building: Space Syntax and Sequential Experience of the Berkeley City Club</em>, which models the building's first floor as two topological networks, one of physical connections and one of visual access, and explores what the gaps between them reveal about how the club organizes its social life.</p>
+      <p class="meta">Jacqueline Song · drawing: Julia Morgan, First Floor Plan, drawing 680-2, June 1929, Environmental Design Archives, UC Berkeley</p>
+      <p class="down">Scroll ↓</p>
+    </section>
+
+    <section class="chap" data-view="430 110 1240 1020" data-lit="all" data-walk="all" data-see="">
+      <p class="eyebrow">Method · graph 1</p>
+      <h2><span class="go">Going</span>: 18 rooms, 19 doorways</h2>
+      <p>Each space a visitor uses becomes a node; an edge joins two spaces when you can walk directly from one to the other. Kitchens, coat rooms and the beauty parlour are left out.</p>
+      <p>Breadth-first search from the Vestibule gives each room a <b>depth</b>, how many thresholds you cross to reach it, and a <b>control value</b>, how much its neighbours depend on it for access.</p>
+      <p class="meta">Hover a dot on the plan for its numbers.</p>
+    </section>
+
+    <section class="chap" data-view="430 110 1240 1020" data-lit="all" data-walk="all" data-see="all">
+      <p class="eyebrow">Method · graph 2</p>
+      <h2><span class="sk">Seeing</span>: the same rooms, 19 visual links</h2>
+      <p>The second graph joins two spaces when you can see the main activity of one from the other, through a doorway, a window or an open view. Two clerestories (gold dots) pass light, air and sound rather than sight.</p>
+      <div class="stat"><div><b>14</b><span>links shared</span></div><div><b>5</b><span>you can see but not walk</span></div><div><b>5</b><span>you can walk but not see</span></div></div>
+      <p>Every link you can see but not walk touches the East Court, the Loggia or the pool. The two graphs part ways exactly where the building is most theatrical.</p>
+      <button class="try" data-pair="ML EC">Compare any two rooms in the explorer ↓</button>
+    </section>
+
+    <section class="chap" data-view="560 700 820 520" data-lit="ROOT ML" data-walk="ROOT-ML" data-see="ROOT-ML" data-route="ROOT ML">
+      <p class="eyebrow">3.1 · Arrival</p>
+      <h2>A church door for a women's club</h2>
+      <p>From Durant Avenue you climb five steps into a deep, carved, round-arched portal. Through glazed doors and a stained-glass fanlight you glimpse the building before you open it.</p>
+      <p>Inside, the Vestibule sits below the Main Lobby: you look up into a vaulted, well-lit room before you climb into it. Flora Samuel calls this a "sensitizing space", the part of a promenade that sets the scene for what follows.</p>
+      <blockquote>"symbolic of the changed status of women and their broadening outlook"<br><span class="meta">Julian C. Mesic, <i>The Architect and Engineer</i>, 1931</span></blockquote>
+    </section>
+
+    <section class="chap" data-view="560 180 900 900" data-lit="ML G" data-walk="ML-G ML-BC ML-N ML-GR ML-CRA ML-ROOT G-CRB G-EC G-L1 G-L2 G-LO G-DR" data-see="" data-dim="1">
+      <p class="eyebrow">3.1 · Distribution</p>
+      <h2>The Lobby receives; the Gallery distributes</h2>
+      <p>There is no single centre. The Main Lobby is closest to everything; the Gallery connects to the most rooms and controls access to several dead ends.</p>
+      <div class="stat"><div><b>1.71</b><span>Lobby mean depth, lowest</span></div><div><b>7</b><span>Gallery doorways, most</span></div><div><b>4.67</b><span>Gallery control value, highest</span></div></div>
+      <p>Their proportions say the same. The Lobby is two bays by three, a 2:3 ratio Palladio counts as harmonious: a room. The Gallery is one bay by eight, a run of rib vaults you count off as you walk: a passage.</p>
+    </section>
+
+    <section class="chap" data-view="740 380 700 680" data-lit="ML G EC" data-walk="" data-see="ML-EC" data-route="ML G EC" data-dim="1">
+      <p class="eyebrow">3.3 · The East Court</p>
+      <h2>Seen from the first room, reached at the third</h2>
+      <p>Step into the Lobby and the East Court is already there, through its arcade of windows. Follow the view down the Gallery, past diamond-latticed windows that frame the planting in small shapes, to the glass door that lets you out.</p>
+      <figure class="pair"><img src="img/east-court-1.jpg" alt="The East Court seen through diamond-latticed windows, past a marble figure and a lamp" loading="lazy"><img src="img/east-court-2.jpg" alt="The East Court" loading="lazy"><figcaption>The East Court, the "Rhododendron Court". Photos: Jacqueline Song.</figcaption></figure>
+      <p>Overlooked by four rooms, it is the club's public garden. Its central lawn was the first thing lost: members' heels sank into the grass, and it was paved.</p>
+    </section>
+
+    <section class="chap" data-view="1060 300 700 640" data-lit="PLS PL" data-walk="" data-see="PL-PLS" data-dim="1">
+      <p class="eyebrow">3.2 · The Pool</p>
+      <h2>One hall, two rooms</h2>
+      <p>A humble door off the General Reception reads "To the Spectators' Gallery". A short stair, a turn, and you are on a raised platform above a turquoise pool, arches framing arches down the hall.</p>
+      <figure><img src="img/pool-gallery.jpg" alt="The Plunge Room seen from the Spectators' Gallery: a long turquoise pool under a run of round arches" loading="lazy"><figcaption>The Plunge Room from the Spectators' Gallery. Photo: Jacqueline Song.</figcaption></figure>
+      <p>Spectators and swimmers share one view and can call to each other across the water. There is no stair between them.</p>
+    </section>
+
+    <section class="chap" data-view="760 260 960 800" data-lit="PLS GR ML G DR PL" data-walk="PLS-GR GR-ML ML-G G-DR DR-PL" data-see="PL-PLS" data-route="PLS GR ML G DR PL" data-dim="1">
+      <p class="eyebrow">3.2 · The Pool</p>
+      <h2>One glance apart, five doorways apart</h2>
+      <p>To walk from the gallery to the water you leave the hall altogether: back through the General Reception, across the Lobby, down the whole Gallery and through the Dressing Room.</p>
+      <div class="stat"><div><b class="sk">1</b><span>view between them</span></div><div><b class="go">5</b><span>doorways on foot</span></div><div><b>4</b><span>Plunge Room depth, deepest on the floor</span></div></div>
+      <p>The Dressing Room, with only two doors, still scores a control value above 1 (1.14): it is the single gate to the pool.</p>
+      <button class="try" data-walk="PLS 1">Stand in the gallery and walk to the water ↓</button>
+    </section>
+
+    <section class="chap" data-view="760 260 960 800" data-lit="PLS PL DR" data-walk="G-DR DR-PL" data-see="PL-PLS" data-dim="1">
+      <p class="eyebrow">3.2 · Stage, box, backstage</p>
+      <h2>Performance and privacy at once</h2>
+      <p>Read the hall as a theatre: the pool is the stage, the Spectators' Gallery the box, the Dressing Room backstage, out of the audience's sight. Swimmer and spectator meet only afterwards, in neutral rooms like the Lobby, once the swimmer has stopped performing.</p>
+      <figure><img src="img/pool-use.jpg" alt="Historic photograph: a swimmer poised on the springboard while others watch from the pool and its edge" loading="lazy"><figcaption>The springboard, inscribed "International – Intercollegiate Springboard", faces the gallery.</figcaption></figure>
+      <p>Hundreds of children learned to swim here. In 1952 the club team had ten Junior Olympic champions; Barbara Stark Jordan placed fifth in the 100-metre backstroke at Helsinki and later taught in the same pool.</p>
+    </section>
+
+    <section class="chap" data-view="900 240 700 520" data-lit="LO PL EC" data-walk="" data-see="LO-PL LO-EC" data-dim="1">
+      <p class="eyebrow">3.2 · A second audience</p>
+      <h2>The Loggia's window</h2>
+      <p>The gallery is not the only place to watch. The Loggia's triple-arched window looks straight onto the pool: a slim view, but a view.</p>
+      <figure><img src="img/loggia-pool.jpg" alt="The Loggia at dusk: three tall arched, diamond-latticed windows look onto the lit pool" loading="lazy"><figcaption>The Loggia's window onto the pool. Photo: Jacqueline Song.</figcaption></figure>
+      <p>Its latticed glass was later frosted over, hiding the pool for decades. The 2017–18 restoration made it clear again and won an Art Deco Society preservation award in 2019.</p>
+    </section>
+
+    <section class="chap" data-view="460 480 760 600" data-lit="ML CRA WC" data-walk="ML-CRA CRA-WC" data-see="CRA-WC" data-route="ML CRA WC" data-dim="1">
+      <p class="eyebrow">3.3 · The West Court</p>
+      <h2>A discovery, not an approach</h2>
+      <p>The West Court cannot be seen from any arrival room. It appears only once you are inside Club Room A, a drawing room with a great central fireplace and two French doors. When those doors are shut, the way to the court is shut too.</p>
+      <figure class="pair"><img src="img/west-court-1.jpg" alt="The West Court glimpsed through a dark iron-latticed window, a pale bas-relief among leaves" loading="lazy"><img src="img/west-court-2.jpg" alt="The West Court" loading="lazy"><figcaption>The West Court, the "Camellia Court", with Clara Huntington's bas-relief <i>Youth</i>. Photos: Jacqueline Song.</figcaption></figure>
+      <div class="stat"><div><b>3.41</b><span>mean depth, second-most remote room</span></div><div><b>0</b><span>views from the arrival rooms</span></div></div>
+      <button class="try" data-walk="ROOT 2">Start at the door and go looking for it ↓</button>
+    </section>
+
+    <section class="chap" data-view="430 110 1240 1020" data-lit="ML EC PLS PL WC" data-walk="all" data-see="all" data-dim="1">
+      <p class="eyebrow">4 · Conclusion</p>
+      <h2>Seeing and entering, sequenced for social life</h2>
+      <p>Morgan paces the floor with pauses and discoveries: the East Court seen early and reached late, a public garden for festivity; the West Court kept hidden, an intimate one for the wandering; the pool and its gallery facing each other across one hall, five doorways apart on foot.</p>
+      <p>For a building that was at once a social, economic and athletic home for some 4,000 Berkeley women, financed entirely by them, the gap between seeing and going let women's swimming be watched and celebrated while the swimmers kept control of how close anyone came.</p>
+      <p class="meta">Next: the upper floors, the building's changes over time, and Morgan's Hearst Gymnasium, to ask whether deferred arrival runs through her practice.</p>
+      <p><a class="next" href="#walk">Now walk it yourself ↓</a></p>
+    </section>
+  </div>
+</div>
+<section class="act" id="walk">
+  <div class="act-head">
+    <p class="eyebrow">part two · walk</p>
+    <h2>Walk the floor</h2>
+    <p>You start in the Vestibule. Doorways move you; views only let you look. The plan lights up where you have been and glimpses what you can see from where you stand.</p>
+  </div>
+  <iframe id="walkFrame" src="walk.html?embed" title="Walk the floor: an interactive walk through the first floor" loading="lazy"></iframe>
+</section>
+
+<section class="act" id="explore">
+  <div class="act-head">
+    <p class="eyebrow">part three · explore</p>
+    <h2>Two graphs of one building</h2>
+    <p>The data behind the story: eighteen rooms joined once by doorways and once by views. Pick a room for its measures, or two rooms to compare the way on foot with the way by eye.</p>
+  </div>
+  <iframe id="exploreFrame" src="graphs.html?embed" title="Graph explorer: the connectivity and visual-access graphs" loading="lazy"></iframe>
+</section>
+
+<nav class="switcher" aria-label="Modes"><a href="#read" data-mode="read">read</a><a href="#walk" data-mode="walk">walk</a><a href="#explore" data-mode="explore">explore</a><button class="modes-open" type="button" aria-label="About the three modes" style="border:0;font-size:14px;padding:9px 12px">?</button></nav>
+
+<dialog class="modes" id="modes" aria-labelledby="modesTitle">
+  <button class="x" type="button" aria-label="Close" data-close>×</button>
+  <p class="eyebrow">three ways in</p>
+  <h2 id="modesTitle">Try experiencing this project through different modes</h2>
+  <p class="lede">The same building, the same eighteen rooms, the same argument: Morgan engineers the sequence of seeing and entering, with pauses and discoveries, to serve the club's social life. Pick how you would like to meet it.</p>
+  <div class="mode-grid">
+    <button class="mode m-read" type="button" data-go="read">
+      <svg viewBox="0 0 160 96" aria-hidden="true"><rect x="2" y="6" width="84" height="84" fill="none" stroke="#e8ecf5" stroke-opacity=".25"/><path d="M20 72 L20 44 L46 44 L46 22 L68 22" fill="none" stroke="#f07a96" stroke-width="2.5"/><line x1="20" y1="72" x2="68" y2="22" stroke="#aedbff" stroke-width="2" stroke-dasharray="4 4"/><circle cx="20" cy="72" r="4" fill="#fff8bd"/><circle cx="68" cy="22" r="4" fill="#735889" stroke="#e8ecf5"/><rect x="98" y="14" width="52" height="5" fill="#fff8bd"/><rect x="98" y="30" width="58" height="3" fill="#e8ecf5" fill-opacity=".45"/><rect x="98" y="40" width="50" height="3" fill="#e8ecf5" fill-opacity=".45"/><rect x="98" y="50" width="56" height="3" fill="#e8ecf5" fill-opacity=".45"/><rect x="98" y="60" width="40" height="3" fill="#e8ecf5" fill-opacity=".45"/></svg>
+      <span class="n">01 · read</span><b>the story</b>
+      <span class="d">Scroll through the essay while Morgan's 1929 plan draws each route and each line of sight beside it.</span>
+      <span class="go-to">about 10 minutes →</span>
+    </button>
+    <button class="mode m-walk" type="button" data-go="walk">
+      <svg viewBox="0 0 160 96" aria-hidden="true"><circle cx="40" cy="66" r="22" fill="#e8ecf5" fill-opacity=".1"/><circle cx="82" cy="66" r="18" fill="#e8ecf5" fill-opacity=".07"/><circle cx="118" cy="30" r="15" fill="none" stroke="#aedbff" stroke-dasharray="3 3"/><path d="M24 76 L40 66 L82 66" fill="none" stroke="#f07a96" stroke-width="2.5" stroke-linecap="round"/><line x1="82" y1="66" x2="118" y2="30" stroke="#aedbff" stroke-width="2" stroke-dasharray="4 4"/><circle cx="82" cy="66" r="6" fill="#fff8bd"/><circle cx="40" cy="66" r="3.5" fill="#d6e4f5"/><circle cx="24" cy="76" r="3.5" fill="#b5739d"/><circle cx="118" cy="30" r="3.5" fill="none" stroke="#aedbff"/></svg>
+      <span class="n">02 · walk</span><b>the walk</b>
+      <span class="d">Start at the front door. Doorways move you, views only let you look. Can you reach the pool you can see?</span>
+      <span class="go-to">a short game →</span>
+    </button>
+    <button class="mode m-explore" type="button" data-go="explore">
+      <svg viewBox="0 0 160 96" aria-hidden="true"><g stroke-width="2"><line x1="80" y1="70" x2="80" y2="40" stroke="#e8ecf5"/><line x1="80" y1="70" x2="44" y2="70" stroke="#e8ecf5"/><line x1="80" y1="70" x2="116" y2="70" stroke="#e8ecf5"/><line x1="80" y1="40" x2="116" y2="40" stroke="#e8ecf5"/><line x1="80" y1="40" x2="50" y2="18" stroke="#f07a96"/><line x1="116" y1="40" x2="142" y2="18" stroke="#f07a96"/><line x1="80" y1="70" x2="116" y2="40" stroke="#aedbff" stroke-dasharray="4 4"/><line x1="142" y1="18" x2="142" y2="66" stroke="#aedbff" stroke-dasharray="4 4"/></g><g stroke="#030b1c" stroke-width="1.5"><circle cx="80" cy="70" r="7" fill="#e4e4e4"/><circle cx="80" cy="40" r="7" fill="#d6e4f5"/><circle cx="44" cy="70" r="7" fill="#d6e4f5"/><circle cx="116" cy="70" r="7" fill="#d6e4f5"/><circle cx="116" cy="40" r="7" fill="#fdf1c8"/><circle cx="50" cy="18" r="7" fill="#fdf1c8"/><circle cx="142" cy="18" r="7" fill="#735889"/><circle cx="142" cy="66" r="7" fill="#fdf1c8"/></g></svg>
+      <span class="n">03 · explore</span><b>the data</b>
+      <span class="d">Both graphs, every measure. Pick any two rooms and compare the way on foot with the way by eye.</span>
+      <span class="go-to">open-ended →</span>
+    </button>
+  </div>
+  <p class="foot">You can switch any time with the bar at the bottom of the screen.</p>
+</dialog>
+
+<footer>
+  <p>Jacqueline Song, "Two Graphs of One Building: Space Syntax and Sequential Experience of the Berkeley City Club", HISTART 192G, UC Berkeley, December 2026. Graphs model the first floor only; measures follow Lee, Dawes and Ostwald, <i>Mathematical Thinking and Properties in Architecture</i> (2025). Room positions on the plan are approximate.</p>
+  <p>Sources include: Julia Morgan, First Floor Plan, drawing 680-2 (1929), Environmental Design Archives, UC Berkeley · Julian C. Mesic, "Berkeley Women's City Club", <i>The Architect and Engineer</i> 105 (1931) · Karen McNeill, <i>Building the California Women's Movement</i> (2006) · Flora Samuel, <i>Le Corbusier and the Architectural Promenade</i> (2010) · Berkeley City Club Conservancy, <i>News from the Castle</i> · Daniella Thompson, "Berkeley City Club", BAHA.</p>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const D = BCC, NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("svg"), map = document.getElementById("map"), tip = document.getElementById("tip");
+const key = (a, b) => [a, b].sort().join("-");
+const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const R = D.rooms, edgeEls = { walk: {}, see: {} }, roomEls = {};
+
+for (const [a, b] of D.walk) edgeEls.walk[key(a, b)] = document.getElementById("edges").appendChild(el("line", { class: "walk", x1: R[a].x, y1: R[a].y, x2: R[b].x, y2: R[b].y }));
+for (const [a, b, k] of D.see) edgeEls.see[key(a, b)] = document.getElementById("edges").appendChild(el("line", { class: "seeL" + (k === "clere" ? " clere" : ""), x1: R[a].x, y1: R[a].y, x2: R[b].x, y2: R[b].y }));
+for (const id in R) {
+  const g = el("g", { class: "room", tabindex: 0 }), r = R[id];
+  g.append(el("circle", { cx: r.x, cy: r.y, r: 14, fill: D.depthColor[r.depth] }));
+  const t = el("text", { x: r.x + 28, y: r.y + 9 }); t.textContent = r.name; g.append(t);
+  g.addEventListener("pointerenter", e => showTip(id, e)); g.addEventListener("pointermove", e => showTip(id, e));
+  g.addEventListener("pointerleave", () => tip.style.opacity = 0);
+  g.addEventListener("focus", () => { const b = g.getBoundingClientRect(); showTip(id, { clientX: b.right, clientY: b.top }); });
+  g.addEventListener("blur", () => tip.style.opacity = 0);
+  roomEls[id] = document.getElementById("rooms").appendChild(g);
+}
+function showTip(id, e) {
+  const r = R[id], m = map.getBoundingClientRect();
+  tip.innerHTML = `<b>${r.name}</b>depth ${r.depth} from the Vestibule<br>${r.deg} doorway${r.deg > 1 ? "s" : ""} · ${r.vdeg} view${r.vdeg === 1 ? "" : "s"}<br>mean depth ${r.mean} · control ${r.control}`;
+  tip.style.left = Math.min(e.clientX - m.left + 14, m.width - 250) + "px";
+  tip.style.top = Math.max(e.clientY - m.top - 70, 8) + "px";
+  tip.style.opacity = 1;
+}
+
+/* viewBox tween */
+let vb = [0, 0, 2048, 1306], anim;
+function zoomTo(target) {
+  cancelAnimationFrame(anim);
+  const from = vb.slice(), t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1100;
+  const step = now => {
+    const p = Math.max(0, Math.min(1, (now - t0) / dur)), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    vb = from.map((v, i) => v + (target[i] - v) * e);
+    svg.setAttribute("viewBox", vb.join(" "));
+    if (p < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+
+const route = document.getElementById("route");
+function apply(sec) {
+  const d = sec.dataset, set = s => s === "all" ? "all" : new Set((s || "").split(" ").filter(Boolean));
+  const lit = set(d.lit), walk = set(d.walk), see = set(d.see), dim = !!d.dim;
+  map.classList.toggle("dim", dim);
+  for (const id in roomEls) roomEls[id].classList.toggle("lit", lit !== "all" && lit.has(id));
+  const norm = s => s === "all" ? s : new Set([...s].map(k => k.split("-").sort().join("-")));
+  const w = norm(walk), s = norm(see);
+  for (const k in edgeEls.walk) { const on = w === "all" || w.has(k); edgeEls.walk[k].classList.toggle("on", on); edgeEls.walk[k].classList.toggle("hot", dim && on && w !== "all"); }
+  for (const k in edgeEls.see) { const on = s === "all" || s.has(k); edgeEls.see[k].classList.toggle("on", on); edgeEls.see[k].classList.toggle("hot", dim && on && s !== "all"); }
+  route.classList.remove("on");
+  if (d.route) {
+    const ids = d.route.split(" ");
+    route.setAttribute("d", "M" + ids.map(i => R[i].x + " " + R[i].y).join(" L"));
+    route.getBoundingClientRect();
+    requestAnimationFrame(() => route.classList.add("on"));
+  } else route.setAttribute("d", "");
+  document.getElementById("veil").style.opacity = dim ? .5 : .3;
+  zoomTo(d.view.split(" ").map(Number));
+}
+
+let current;
+const io = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting && e.target !== current) { current = e.target; apply(current); }
+}, { rootMargin: "-45% 0px -45% 0px" });
+const preview = document.documentElement.classList.contains("preview");
+if (preview) {
+  /* One loop: the view across the hall, then the long way round on foot. */
+  const pv = document.getElementById("pv"), N = document.getElementById("pvN");
+  const nodes = [...pv.querySelectorAll(".n")], timers = [];
+  const at = (ms, f) => timers.push(setTimeout(f, ms));
+  const run = () => {
+    pv.className = "pv"; N.textContent = "0";
+    nodes.forEach(n => n.classList.remove("on"));
+    void pv.offsetWidth;
+    at(300, () => nodes.filter(n => n.dataset.at).forEach(n => n.classList.add("on")));
+    at(1300, () => pv.classList.add("s1"));
+    at(3200, () => pv.classList.add("s2"));
+    [0.17, 0.39, 0.6, 0.8, 1].forEach((f, i) => at(3200 + f * 5000, () => {
+      N.textContent = i + 1;
+      const w = pv.querySelector(`.n[data-step="${i + 1}"]`); if (w) w.classList.add("on");
+    }));
+    at(12500, () => pv.classList.add("out"));
+    at(13500, run);
+  };
+  run();
+} else document.querySelectorAll(".chap").forEach(s => io.observe(s));
+if (!preview) apply(document.querySelector(".chap"));
+
+/* The walk and the explorer are their own pages (walk.html, graphs.html),
+   framed here. They report their height so the frames never scroll, and the
+   story's buttons send them where to start. */
+const frames = { walk: document.getElementById("walkFrame"), explore: document.getElementById("exploreFrame") };
+addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || !e.data.bccHeight) return;
+  for (const f of Object.values(frames)) if (f.contentWindow === e.source) f.style.height = e.data.bccHeight + "px";
+});
+function sendTo(f, msg) {
+  f.loading = "eager";
+  const post = () => f.contentWindow.postMessage(msg, location.origin);
+  if (f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.location.href !== "about:blank") post();
+  else f.addEventListener("load", post, { once: true });
+}
+/* Mode chooser: opens once per visit, and from the top bar or the "?" in the switcher. */
+const modes = document.getElementById("modes");
+const openModes = () => { if (!modes.open) modes.showModal(); };
+document.querySelectorAll(".modes-open").forEach(b => b.addEventListener("click", openModes));
+modes.addEventListener("click", e => {
+  if (e.target === modes || e.target.closest("[data-close]")) modes.close();
+  const m = e.target.closest("[data-go]");
+  if (m) { modes.close(); document.getElementById(m.dataset.go).scrollIntoView({ behavior: "smooth" }); }
+});
+modes.addEventListener("close", () => { try { sessionStorage.setItem("bccModesSeen", "1"); } catch (_) {} });
+let seen = false; try { seen = !!sessionStorage.getItem("bccModesSeen"); } catch (_) {}
+if (!seen && !location.hash && !preview) setTimeout(openModes, 600);
+/* the switcher marks the part you are in */
+const tabs = document.querySelectorAll(".switcher a");
+const partIO = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) tabs.forEach(t => t.setAttribute("aria-current", t.dataset.mode === e.target.id));
+}), { rootMargin: "-50% 0px -50% 0px" });
+["read", "walk", "explore"].forEach(id => partIO.observe(document.getElementById(id)));
+
+document.querySelectorAll(".try").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.walk) { const [at, task] = b.dataset.walk.split(" "); sendTo(frames.walk, { bccWalk: [at, task - 1] }); document.getElementById("walk").scrollIntoView({ behavior: "smooth" }); }
+  if (b.dataset.pair) { sendTo(frames.explore, { bccPair: b.dataset.pair.split(" ") }); document.getElementById("explore").scrollIntoView({ behavior: "smooth" }); }
+}));
+</script>
+</body>
+</html>
